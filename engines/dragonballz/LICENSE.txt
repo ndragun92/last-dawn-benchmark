@@ -1,0 +1,9 @@
+DragonBallZ Engine, ready built (engine.js and cloth.js)
+
+Copyright (c) 2026 the makers of DragonBallZ Engine. All rights reserved.
+
+You may run these files to watch and measure The Last Dawn benchmark and publish what you find, and pass them on with it: as
+they are, or inside the page that the benchmark's own build makes of them, which you may also put online. You may not use them
+in other works, change them in any other way, or take them apart to rebuild the engine.
+
+They come as they are, without any warranty.

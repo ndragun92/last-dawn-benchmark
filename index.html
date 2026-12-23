@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The Last Dawn: DragonBallZ Engine against three.js</title>
+    <meta name="description" content="Two armies fight in real time in your browser. Watch the battle, fly over it, and compare DragonBallZ Engine with three.js on your own device." />
+    <meta name="theme-color" content="#070a0f" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="The Last Dawn: DragonBallZ Engine against three.js" />
+    <meta property="og:description" content="A battle between two armies, in real time, in your browser. Every number is measured on your own device." />
+    <!-- Most sites that show a card want whole addresses here. Put yours, if you put the page online somewhere else. -->
+    <meta property="og:url" content="https://battle.nemanjadragun.com/" />
+    <meta property="og:image" content="https://battle.nemanjadragun.com/brand/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="%BASE_URL%brand/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="%BASE_URL%brand/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="%BASE_URL%brand/icon-180.png" />
+    <link rel="preload" href="%BASE_URL%brand/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #070a0f; overscroll-behavior: none; }
+      #scene { position: fixed; inset: 0; }
+      #scene canvas { display: block; width: 100% !important; height: 100% !important; }
+      /* What shows before the program is here. The HUD's own loading screen takes its place, with the dragon where it was. */
+      #boot { --u: clamp(4px, round(min(100vw / 418, 100vh / 235), 1px), 16px); position: fixed; inset: 0; z-index: 9; display: grid; place-content: center;
+        color: #f3f6fa; font: 500 15px/21px system-ui, sans-serif; text-align: center;
+        background: #070a0f linear-gradient(100deg, rgb(242 190 90 / .2), transparent 42%, transparent 58%, rgb(217 64 43 / .24)); }
+      #boot svg { position: absolute; left: 50%; top: calc(43vh - var(--u) * 14); width: calc(var(--u) * 26); height: calc(var(--u) * 26);
+        translate: -50% -50%; fill: currentColor; }
+      #boot p { margin: 0; padding: 0 24px; }
+    </style>
+  </head>
+  <body>
+    <div id="scene"></div>
+    <div id="hud"></div>
+    <div id="boot">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><use href="%BASE_URL%brand/dragon.svg#d" /></svg>
+      <noscript><p>The battle needs JavaScript. Turn it on for this page and load it again.</p></noscript>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

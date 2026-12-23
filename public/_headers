@@ -1,0 +1,11 @@
+# Cloudflare Pages (and Netlify). Files with a hash in their name never change; the others are asked for again.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/models/*
+  Cache-Control: public, max-age=3600, must-revalidate
+/land/*
+  Cache-Control: public, max-age=3600, must-revalidate
+/sky/*
+  Cache-Control: public, max-age=3600, must-revalidate
+/sound/*
+  Cache-Control: public, max-age=3600, must-revalidate

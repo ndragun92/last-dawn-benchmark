@@ -1,0 +1,1146 @@
+{
+  "knight": {
+    "side": "dawn",
+    "file": "knight.glb",
+    "bytes": 1494856,
+    "triangles": 15880,
+    "levels": [
+      {
+        "triangles": 15880,
+        "error": 0
+      },
+      {
+        "triangles": 5698,
+        "error": 0.006
+      },
+      {
+        "triangles": 2043,
+        "error": 0.017
+      },
+      {
+        "triangles": 729,
+        "error": 0.037
+      },
+      {
+        "triangles": 262,
+        "error": 0.066
+      },
+      {
+        "triangles": 88,
+        "error": 0.108
+      },
+      {
+        "triangles": 28,
+        "error": 0.14
+      }
+    ],
+    "bones": 16,
+    "height": 1.84,
+    "radius": 0.42,
+    "reach": 2.05,
+    "clips": {
+      "Idle": {
+        "seconds": 2,
+        "loop": true
+      },
+      "March": {
+        "seconds": 0.92,
+        "loop": true,
+        "speed": 1.5
+      },
+      "Charge": {
+        "seconds": 0.64,
+        "loop": true,
+        "speed": 4.5
+      },
+      "Attack": {
+        "seconds": 1.2,
+        "loop": true,
+        "lands": 0.6
+      },
+      "Die": {
+        "seconds": 1.2,
+        "loop": false
+      },
+      "Cheer": {
+        "seconds": 1.5,
+        "loop": true
+      }
+    }
+  },
+  "spearman": {
+    "side": "dawn",
+    "file": "spearman.glb",
+    "bytes": 1485820,
+    "triangles": 15876,
+    "levels": [
+      {
+        "triangles": 15876,
+        "error": 0
+      },
+      {
+        "triangles": 5701,
+        "error": 0.005
+      },
+      {
+        "triangles": 2039,
+        "error": 0.014
+      },
+      {
+        "triangles": 727,
+        "error": 0.03
+      },
+      {
+        "triangles": 261,
+        "error": 0.06
+      },
+      {
+        "triangles": 93,
+        "error": 0.105
+      },
+      {
+        "triangles": 33,
+        "error": 0.136
+      },
+      {
+        "triangles": 23,
+        "error": 0.136
+      }
+    ],
+    "bones": 16,
+    "height": 1.83,
+    "radius": 0.45,
+    "reach": 2.83,
+    "clips": {
+      "Idle": {
+        "seconds": 2,
+        "loop": true
+      },
+      "March": {
+        "seconds": 0.92,
+        "loop": true,
+        "speed": 1.5
+      },
+      "Charge": {
+        "seconds": 0.64,
+        "loop": true,
+        "speed": 4.5
+      },
+      "Attack": {
+        "seconds": 1.2,
+        "loop": true,
+        "lands": 0.6
+      },
+      "Die": {
+        "seconds": 1.2,
+        "loop": false
+      },
+      "Cheer": {
+        "seconds": 1.5,
+        "loop": true
+      }
+    }
+  },
+  "archer": {
+    "side": "dawn",
+    "file": "archer.glb",
+    "bytes": 1422112,
+    "triangles": 14207,
+    "levels": [
+      {
+        "triangles": 14207,
+        "error": 0
+      },
+      {
+        "triangles": 5106,
+        "error": 0.005
+      },
+      {
+        "triangles": 1830,
+        "error": 0.014
+      },
+      {
+        "triangles": 652,
+        "error": 0.031
+      },
+      {
+        "triangles": 232,
+        "error": 0.058
+      },
+      {
+        "triangles": 81,
+        "error": 0.097
+      },
+      {
+        "triangles": 28,
+        "error": 0.1
+      }
+    ],
+    "bones": 17,
+    "height": 1.83,
+    "radius": 0.72,
+    "reach": 1.83,
+    "clips": {
+      "Idle": {
+        "seconds": 2,
+        "loop": true
+      },
+      "March": {
+        "seconds": 0.92,
+        "loop": true,
+        "speed": 1.5
+      },
+      "Charge": {
+        "seconds": 0.64,
+        "loop": true,
+        "speed": 4.5
+      },
+      "Attack": {
+        "seconds": 1.2,
+        "loop": true,
+        "lands": 0.6
+      },
+      "Shoot": {
+        "seconds": 3,
+        "loop": true,
+        "lands": 1.5
+      },
+      "Die": {
+        "seconds": 1.2,
+        "loop": false
+      },
+      "Cheer": {
+        "seconds": 1.5,
+        "loop": true
+      }
+    }
+  },
+  "raider": {
+    "side": "ash",
+    "file": "raider.glb",
+    "bytes": 1842812,
+    "triangles": 15848,
+    "levels": [
+      {
+        "triangles": 15848,
+        "error": 0
+      },
+      {
+        "triangles": 5679,
+        "error": 0.01
+      },
+      {
+        "triangles": 2015,
+        "error": 0.026
+      },
+      {
+        "triangles": 698,
+        "error": 0.055
+      },
+      {
+        "triangles": 249,
+        "error": 0.085
+      },
+      {
+        "triangles": 88,
+        "error": 0.125
+      },
+      {
+        "triangles": 29,
+        "error": 0.145
+      },
+      {
+        "triangles": 23,
+        "error": 0.145
+      }
+    ],
+    "bones": 16,
+    "height": 1.81,
+    "radius": 0.53,
+    "reach": 1.82,
+    "clips": {
+      "Idle": {
+        "seconds": 2,
+        "loop": true
+      },
+      "March": {
+        "seconds": 0.92,
+        "loop": true,
+        "speed": 1.5
+      },
+      "Charge": {
+        "seconds": 0.64,
+        "loop": true,
+        "speed": 4.5
+      },
+      "Attack": {
+        "seconds": 1.2,
+        "loop": true,
+        "lands": 0.6
+      },
+      "Die": {
+        "seconds": 1.2,
+        "loop": false
+      },
+      "Cheer": {
+        "seconds": 1.5,
+        "loop": true
+      }
+    }
+  },
+  "pikeman": {
+    "side": "ash",
+    "file": "pikeman.glb",
+    "bytes": 1518796,
+    "triangles": 14374,
+    "levels": [
+      {
+        "triangles": 14374,
+        "error": 0
+      },
+      {
+        "triangles": 5169,
+        "error": 0.008
+      },
+      {
+        "triangles": 1853,
+        "error": 0.022
+      },
+      {
+        "triangles": 665,
+        "error": 0.047
+      },
+      {
+        "triangles": 237,
+        "error": 0.08
+      },
+      {
+        "triangles": 84,
+        "error": 0.098
+      },
+      {
+        "triangles": 29,
+        "error": 0.13
+      },
+      {
+        "triangles": 23,
+        "error": 0.13
+      }
+    ],
+    "bones": 16,
+    "height": 1.85,
+    "radius": 0.46,
+    "reach": 4.51,
+    "clips": {
+      "Idle": {
+        "seconds": 2,
+        "loop": true
+      },
+      "March": {
+        "seconds": 0.92,
+        "loop": true,
+        "speed": 1.5
+      },
+      "Charge": {
+        "seconds": 0.64,
+        "loop": true,
+        "speed": 4.5
+      },
+      "Attack": {
+        "seconds": 1.2,
+        "loop": true,
+        "lands": 0.6
+      },
+      "Die": {
+        "seconds": 1.2,
+        "loop": false
+      },
+      "Cheer": {
+        "seconds": 1.5,
+        "loop": true
+      }
+    }
+  },
+  "bowman": {
+    "side": "ash",
+    "file": "bowman.glb",
+    "bytes": 1517508,
+    "triangles": 14223,
+    "levels": [
+      {
+        "triangles": 14223,
+        "error": 0
+      },
+      {
+        "triangles": 5104,
+        "error": 0.007
+      },
+      {
+        "triangles": 1828,
+        "error": 0.018
+      },
+      {
+        "triangles": 651,
+        "error": 0.038
+      },
+      {
+        "triangles": 231,
+        "error": 0.062
+      },
+      {
+        "triangles": 82,
+        "error": 0.089
+      },
+      {
+        "triangles": 28,
+        "error": 0.109
+      }
+    ],
+    "bones": 17,
+    "height": 1.84,
+    "radius": 0.63,
+    "reach": 1.84,
+    "clips": {
+      "Idle": {
+        "seconds": 2,
+        "loop": true
+      },
+      "March": {
+        "seconds": 0.92,
+        "loop": true,
+        "speed": 1.5
+      },
+      "Charge": {
+        "seconds": 0.64,
+        "loop": true,
+        "speed": 4.5
+      },
+      "Attack": {
+        "seconds": 1.2,
+        "loop": true,
+        "lands": 0.6
+      },
+      "Shoot": {
+        "seconds": 3,
+        "loop": true,
+        "lands": 1.5
+      },
+      "Die": {
+        "seconds": 1.2,
+        "loop": false
+      },
+      "Cheer": {
+        "seconds": 1.5,
+        "loop": true
+      }
+    }
+  },
+  "brute": {
+    "side": "ash",
+    "file": "brute.glb",
+    "bytes": 1645244,
+    "triangles": 13492,
+    "levels": [
+      {
+        "triangles": 13492,
+        "error": 0
+      },
+      {
+        "triangles": 4826,
+        "error": 0.024
+      },
+      {
+        "triangles": 1720,
+        "error": 0.065
+      },
+      {
+        "triangles": 604,
+        "error": 0.136
+      },
+      {
+        "triangles": 214,
+        "error": 0.2
+      },
+      {
+        "triangles": 76,
+        "error": 0.316
+      },
+      {
+        "triangles": 26,
+        "error": 0.35
+      }
+    ],
+    "bones": 16,
+    "height": 4.13,
+    "radius": 1.52,
+    "reach": 4.4,
+    "clips": {
+      "Idle": {
+        "seconds": 2.7,
+        "loop": true
+      },
+      "March": {
+        "seconds": 1.5,
+        "loop": true,
+        "speed": 1.5
+      },
+      "Charge": {
+        "seconds": 0.92,
+        "loop": true,
+        "speed": 4.5
+      },
+      "Attack": {
+        "seconds": 1.62,
+        "loop": true,
+        "lands": 0.81
+      },
+      "Die": {
+        "seconds": 1.62,
+        "loop": false
+      },
+      "Cheer": {
+        "seconds": 1.743,
+        "loop": true
+      }
+    }
+  },
+  "rider": {
+    "side": "dawn",
+    "file": "rider.glb",
+    "bytes": 1532216,
+    "triangles": 26352,
+    "levels": [
+      {
+        "triangles": 26352,
+        "error": 0
+      },
+      {
+        "triangles": 9413,
+        "error": 0.007
+      },
+      {
+        "triangles": 3351,
+        "error": 0.018
+      },
+      {
+        "triangles": 1188,
+        "error": 0.038
+      },
+      {
+        "triangles": 423,
+        "error": 0.066
+      },
+      {
+        "triangles": 148,
+        "error": 0.109
+      },
+      {
+        "triangles": 52,
+        "error": 0.146
+      },
+      {
+        "triangles": 24,
+        "error": 0.146
+      }
+    ],
+    "bones": 26,
+    "height": 2.74,
+    "radius": 1.32,
+    "reach": 4.31,
+    "clips": {
+      "Idle": {
+        "seconds": 2,
+        "loop": true
+      },
+      "March": {
+        "seconds": 0.68,
+        "loop": true,
+        "speed": 4
+      },
+      "Charge": {
+        "seconds": 0.5,
+        "loop": true,
+        "speed": 9
+      },
+      "Attack": {
+        "seconds": 1.2,
+        "loop": true,
+        "lands": 0.6
+      },
+      "Die": {
+        "seconds": 1.3,
+        "loop": false
+      },
+      "Cheer": {
+        "seconds": 1.5,
+        "loop": true
+      }
+    }
+  },
+  "wolfrider": {
+    "side": "ash",
+    "file": "wolfrider.glb",
+    "bytes": 1906508,
+    "triangles": 26370,
+    "levels": [
+      {
+        "triangles": 26370,
+        "error": 0
+      },
+      {
+        "triangles": 9327,
+        "error": 0.01
+      },
+      {
+        "triangles": 3316,
+        "error": 0.022
+      },
+      {
+        "triangles": 1191,
+        "error": 0.043
+      },
+      {
+        "triangles": 419,
+        "error": 0.078
+      },
+      {
+        "triangles": 150,
+        "error": 0.11
+      },
+      {
+        "triangles": 53,
+        "error": 0.141
+      },
+      {
+        "triangles": 24,
+        "error": 0.145
+      }
+    ],
+    "bones": 26,
+    "height": 2.5,
+    "radius": 1.32,
+    "reach": 3.49,
+    "clips": {
+      "Idle": {
+        "seconds": 2,
+        "loop": true
+      },
+      "March": {
+        "seconds": 0.62,
+        "loop": true,
+        "speed": 4
+      },
+      "Charge": {
+        "seconds": 0.46,
+        "loop": true,
+        "speed": 9
+      },
+      "Attack": {
+        "seconds": 1.2,
+        "loop": true,
+        "lands": 0.6
+      },
+      "Die": {
+        "seconds": 1.3,
+        "loop": false
+      },
+      "Cheer": {
+        "seconds": 1.5,
+        "loop": true
+      }
+    }
+  },
+  "elephant": {
+    "side": "ash",
+    "file": "elephant.glb",
+    "bytes": 1237536,
+    "triangles": 11826,
+    "levels": [
+      {
+        "triangles": 11826,
+        "error": 0
+      },
+      {
+        "triangles": 4244,
+        "error": 0.046
+      },
+      {
+        "triangles": 1524,
+        "error": 0.121
+      },
+      {
+        "triangles": 540,
+        "error": 0.275
+      },
+      {
+        "triangles": 194,
+        "error": 0.52
+      },
+      {
+        "triangles": 68,
+        "error": 0.997
+      },
+      {
+        "triangles": 22,
+        "error": 1.383
+      }
+    ],
+    "bones": 17,
+    "height": 10.45,
+    "radius": 6.36,
+    "reach": 10.75,
+    "clips": {
+      "Idle": {
+        "seconds": 3.8,
+        "loop": true
+      },
+      "March": {
+        "seconds": 1.52,
+        "loop": true,
+        "speed": 2.2
+      },
+      "Charge": {
+        "seconds": 1.178,
+        "loop": true,
+        "speed": 4.632
+      },
+      "Attack": {
+        "seconds": 2.28,
+        "loop": true,
+        "lands": 1.14
+      },
+      "Die": {
+        "seconds": 2.47,
+        "loop": false
+      },
+      "Cheer": {
+        "seconds": 2.85,
+        "loop": true
+      }
+    }
+  },
+  "captain": {
+    "side": "dawn",
+    "file": "captain.glb",
+    "bytes": 1605000,
+    "triangles": 15876,
+    "levels": [
+      {
+        "triangles": 15876,
+        "error": 0
+      },
+      {
+        "triangles": 5689,
+        "error": 0.008
+      },
+      {
+        "triangles": 2037,
+        "error": 0.021
+      },
+      {
+        "triangles": 731,
+        "error": 0.046
+      },
+      {
+        "triangles": 254,
+        "error": 0.087
+      },
+      {
+        "triangles": 85,
+        "error": 0.124
+      },
+      {
+        "triangles": 30,
+        "error": 0.135
+      },
+      {
+        "triangles": 23,
+        "error": 0.135
+      }
+    ],
+    "bones": 16,
+    "height": 2.08,
+    "radius": 0.5,
+    "reach": 2.3,
+    "clips": {
+      "Idle": {
+        "seconds": 2,
+        "loop": true
+      },
+      "March": {
+        "seconds": 0.92,
+        "loop": true,
+        "speed": 1.68
+      },
+      "Charge": {
+        "seconds": 0.64,
+        "loop": true,
+        "speed": 5.04
+      },
+      "Attack": {
+        "seconds": 1.2,
+        "loop": true,
+        "lands": 0.6
+      },
+      "Die": {
+        "seconds": 1.2,
+        "loop": false
+      },
+      "Cheer": {
+        "seconds": 1.5,
+        "loop": true
+      }
+    }
+  },
+  "demon": {
+    "side": "ash",
+    "file": "demon.glb",
+    "bytes": 1741188,
+    "triangles": 13488,
+    "levels": [
+      {
+        "triangles": 13488,
+        "error": 0
+      },
+      {
+        "triangles": 4816,
+        "error": 0.074
+      },
+      {
+        "triangles": 1714,
+        "error": 0.176
+      },
+      {
+        "triangles": 608,
+        "error": 0.34
+      },
+      {
+        "triangles": 218,
+        "error": 0.566
+      },
+      {
+        "triangles": 78,
+        "error": 0.832
+      },
+      {
+        "triangles": 28,
+        "error": 0.981
+      }
+    ],
+    "bones": 16,
+    "height": 14.85,
+    "radius": 4.86,
+    "reach": 14.9,
+    "clips": {
+      "Idle": {
+        "seconds": 4.2,
+        "loop": true
+      },
+      "March": {
+        "seconds": 2.1,
+        "loop": true,
+        "speed": 4.6
+      },
+      "Charge": {
+        "seconds": 1.5,
+        "loop": true,
+        "speed": 9
+      },
+      "Attack": {
+        "seconds": 2.52,
+        "loop": true,
+        "lands": 1.26
+      },
+      "Die": {
+        "seconds": 2.52,
+        "loop": false
+      },
+      "Cheer": {
+        "seconds": 2.174,
+        "loop": true
+      }
+    }
+  },
+  "dwarf": {
+    "side": "dawn",
+    "file": "dwarf.glb",
+    "bytes": 1785120,
+    "triangles": 14368,
+    "levels": [
+      {
+        "triangles": 14368,
+        "error": 0
+      },
+      {
+        "triangles": 5070,
+        "error": 0.008
+      },
+      {
+        "triangles": 1796,
+        "error": 0.019
+      },
+      {
+        "triangles": 634,
+        "error": 0.042
+      },
+      {
+        "triangles": 219,
+        "error": 0.068
+      },
+      {
+        "triangles": 78,
+        "error": 0.092
+      },
+      {
+        "triangles": 28,
+        "error": 0.11
+      }
+    ],
+    "bones": 16,
+    "height": 1.37,
+    "radius": 0.43,
+    "reach": 1.37,
+    "clips": {
+      "Idle": {
+        "seconds": 2,
+        "loop": true
+      },
+      "March": {
+        "seconds": 0.92,
+        "loop": true,
+        "speed": 1.14
+      },
+      "Charge": {
+        "seconds": 0.64,
+        "loop": true,
+        "speed": 3.42
+      },
+      "Attack": {
+        "seconds": 1.2,
+        "loop": true,
+        "lands": 0.6
+      },
+      "Die": {
+        "seconds": 1.2,
+        "loop": false
+      },
+      "Cheer": {
+        "seconds": 1.5,
+        "loop": true
+      }
+    }
+  },
+  "tyrant": {
+    "side": "ash",
+    "file": "tyrant.glb",
+    "bytes": 1509652,
+    "triangles": 14378,
+    "levels": [
+      {
+        "triangles": 14378,
+        "error": 0
+      },
+      {
+        "triangles": 5145,
+        "error": 0.014
+      },
+      {
+        "triangles": 1838,
+        "error": 0.042
+      },
+      {
+        "triangles": 652,
+        "error": 0.094
+      },
+      {
+        "triangles": 230,
+        "error": 0.149
+      },
+      {
+        "triangles": 82,
+        "error": 0.199
+      },
+      {
+        "triangles": 28,
+        "error": 0.297
+      }
+    ],
+    "bones": 16,
+    "height": 3.71,
+    "radius": 1.09,
+    "reach": 3.72,
+    "clips": {
+      "Idle": {
+        "seconds": 2.6,
+        "loop": true
+      },
+      "March": {
+        "seconds": 1.4,
+        "loop": true,
+        "speed": 2
+      },
+      "Charge": {
+        "seconds": 0.94,
+        "loop": true,
+        "speed": 4.4
+      },
+      "Attack": {
+        "seconds": 1.56,
+        "loop": true,
+        "lands": 0.78
+      },
+      "Die": {
+        "seconds": 1.56,
+        "loop": false
+      },
+      "Cheer": {
+        "seconds": 1.71,
+        "loop": true
+      }
+    }
+  },
+  "trebuchet": {
+    "side": "dawn",
+    "file": "trebuchet.glb",
+    "bytes": 441192,
+    "triangles": 21519,
+    "levels": [
+      {
+        "triangles": 21519,
+        "error": 0
+      },
+      {
+        "triangles": 7493,
+        "error": 0.053
+      },
+      {
+        "triangles": 3410,
+        "error": 0.952
+      }
+    ],
+    "bones": 5,
+    "height": 8.7,
+    "radius": 6.3,
+    "reach": 8.83,
+    "clips": {
+      "Idle": {
+        "seconds": 3,
+        "loop": true
+      },
+      "Throw": {
+        "seconds": 6.5,
+        "loop": false,
+        "lands": 1.15
+      }
+    }
+  },
+  "mangonel": {
+    "side": "ash",
+    "file": "mangonel.glb",
+    "bytes": 330264,
+    "triangles": 17253,
+    "levels": [
+      {
+        "triangles": 17253,
+        "error": 0
+      },
+      {
+        "triangles": 6148,
+        "error": 0.049
+      },
+      {
+        "triangles": 2287,
+        "error": 0.954
+      }
+    ],
+    "bones": 3,
+    "height": 6.16,
+    "radius": 4.4,
+    "reach": 6.37,
+    "clips": {
+      "Idle": {
+        "seconds": 3,
+        "loop": true
+      },
+      "Throw": {
+        "seconds": 6,
+        "loop": false,
+        "lands": 1.15
+      }
+    }
+  },
+  "banner-dawn": {
+    "side": "dawn",
+    "file": "banner-dawn.glb",
+    "bytes": 60216,
+    "triangles": 3208,
+    "levels": [
+      {
+        "triangles": 3208,
+        "error": 0
+      },
+      {
+        "triangles": 1154,
+        "error": 0.02
+      },
+      {
+        "triangles": 394,
+        "error": 0.032
+      },
+      {
+        "triangles": 140,
+        "error": 0.051
+      },
+      {
+        "triangles": 50,
+        "error": 0.079
+      },
+      {
+        "triangles": 24,
+        "error": 0.101
+      }
+    ],
+    "bones": 0,
+    "height": 5.5,
+    "radius": 1.17,
+    "reach": 5.5,
+    "clips": {}
+  },
+  "banner-ash": {
+    "side": "ash",
+    "file": "banner-ash.glb",
+    "bytes": 53648,
+    "triangles": 2844,
+    "levels": [
+      {
+        "triangles": 2844,
+        "error": 0
+      },
+      {
+        "triangles": 1022,
+        "error": 0.028
+      },
+      {
+        "triangles": 356,
+        "error": 0.034
+      },
+      {
+        "triangles": 128,
+        "error": 0.065
+      },
+      {
+        "triangles": 46,
+        "error": 0.101
+      },
+      {
+        "triangles": 24,
+        "error": 0.12
+      }
+    ],
+    "bones": 0,
+    "height": 5.34,
+    "radius": 1.32,
+    "reach": 5.34,
+    "clips": {}
+  }
+}

@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.glb binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.avif binary
+*.hdr binary
+*.mp3 binary
+*.woff2 binary
+engines/**/*.js -diff linguist-generated

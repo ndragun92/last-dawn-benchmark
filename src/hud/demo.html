@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>HUD with sample data</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #05070b; overflow: hidden; }
+      #still { position: fixed; inset: 0; width: 100%; height: 100%; }
+      #sample { position: fixed; z-index: 99; left: 50%; top: 58%; transform: translateX(-50%); padding: 4px 10px;
+        background: #ffd400; color: #000; font: 700 12px/18px system-ui; pointer-events: none; white-space: nowrap; }
+      #states { position: fixed; z-index: 99; left: 0; top: 40%; display: none; flex-direction: column; gap: 2px; }
+      body.pick #states { display: flex; }
+      #states button { font: 12px system-ui; }
+    </style>
+  </head>
+  <body>
+    <canvas id="still"></canvas>
+    <div id="hud"></div>
+    <div id="sample">SAMPLE DATA: made-up numbers, for working on the HUD</div>
+    <div id="states"></div>
+    <script type="module" src="./demo.ts"></script>
+  </body>
+</html>

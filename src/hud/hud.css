@@ -1,0 +1,2308 @@
+/* The HUD. Every size comes from the variables that scale.ts sets: --u is the grid (4px at scale 1), --h a half and --m one and a half of it, --t the text
+   sizes, --l their line heights and --i the icons beside them. All of them are whole pixels of the screen.
+
+   What is said of a kind of thing (a button, a heading, an icon) hangs on :where(.hud), so that any part can say otherwise with one class. The two forms,
+   for a desktop and for a phone, come last. Nothing blurs the battle behind it and nothing that moves asks for a new layout: both would cost frames. */
+
+@font-face {
+  font-family: "Inter HUD";
+  src: url("/brand/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  /* Balanced: the middle of the letters is the middle of the line. scale.ts counts on these two. */
+  ascent-override: 94%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+
+/* Outside the layer, so it wins over everything in it. */
+.hud [hidden] {
+  display: none;
+}
+
+@layer hud {
+  .hud {
+    --ink: #f3f6fa;
+    --soft: #bac4d2;
+    --dim: #93a0b2;
+    --panel: linear-gradient(rgb(19 25 35 / 0.88), rgb(8 11 17 / 0.88) 60%);
+    --solid: #0f141d;
+    --edge: rgb(255 255 255 / 0.15);
+    --rule: rgb(255 255 255 / 0.09);
+    --well: rgb(255 255 255 / 0.05);
+    --dawn: #58a6ff;
+    --dawn-fill: #2f8ff0;
+    --dawn-bright: #b5dbff;
+    --gold: #f2c867;
+    --ash: #ff6a52;
+    --ash-fill: #d9402b;
+    --ash-bright: #ffc0a8;
+    --cpu: #3b8eea;
+    --cpu-ink: #6cb0ff;
+    --gpu: #3fb950;
+    --gpu-ink: #56d364;
+    --vram-ink: #38c6d6;
+    --ram: #6d8dff;
+    --ram-ink: #93abff;
+    --own: #3fb950;
+    --own-ink: #56d364;
+    --three: #a47bff;
+    --three-ink: #bda0ff;
+    /* Of the engine in use: its numbers, and what is chosen. */
+    --speed: var(--own);
+    --speed-ink: var(--own-ink);
+    --pick: #58a6ff;
+    --pick-fill: rgb(47 143 240 / 0.24);
+    --r: calc(var(--u) * 2);
+    --pad: calc(var(--u) * 4);
+    --gap: calc(var(--u) * 3);
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    overflow: hidden;
+    pointer-events: none;
+    color: var(--ink);
+    color-scheme: dark;
+    font-family: "Inter HUD", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: var(--t2);
+    line-height: var(--l2);
+    font-weight: 500;
+    font-feature-settings:
+      "tnum",
+      "cv10" 0;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    text-align: left;
+  }
+  .hud[data-engine="three"] {
+    --speed: var(--three);
+    --speed-ink: var(--three-ink);
+    --pick: #bda0ff;
+    --pick-fill: rgb(164 123 255 / 0.26);
+  }
+
+  :where(.hud) *,
+  :where(.hud) *::before,
+  :where(.hud) *::after {
+    box-sizing: border-box;
+  }
+  :where(.hud) :is(h1, h2, h3, h4, p, dl, dd, ul) {
+    margin: 0;
+    padding: 0;
+  }
+  :where(.hud) ul {
+    list-style: none;
+  }
+  :where(.hud) i {
+    font-style: normal;
+  }
+  :where(.hud) b {
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  :where(.hud) canvas {
+    display: block;
+    min-width: 0;
+    min-height: 0;
+    /* Its pixels are set from its size, so its size must never come from its pixels. */
+    contain: size;
+  }
+  /* A heading's line is as high as the text's, though its letters are smaller: what stands beside it lines up. */
+  :where(.hud) :is(h3, h4) {
+    font-size: var(--t2);
+    line-height: var(--l2);
+    font-weight: 650;
+  }
+  /* Icons are drawn with lines as thick as the letters beside them. */
+  :where(.hud) .i {
+    flex: none;
+    display: block;
+    width: var(--i2);
+    height: var(--i2);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ---------------------------------------------------------------------------------------------- scrollbars */
+
+  /* A finger needs none: a phone lays its own over the page while it scrolls. */
+  @media (pointer: fine) {
+    @supports selector(::-webkit-scrollbar) {
+      .hud ::-webkit-scrollbar {
+        width: calc(var(--u) * 3);
+        height: calc(var(--u) * 3);
+      }
+      .hud ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .hud ::-webkit-scrollbar-thumb {
+        border: var(--u) solid transparent;
+        border-radius: calc(var(--u) * 2);
+        background: rgb(255 255 255 / 0.26) padding-box;
+      }
+      .hud ::-webkit-scrollbar-thumb:hover {
+        background-color: rgb(255 255 255 / 0.42);
+      }
+      .hud ::-webkit-scrollbar-thumb:active {
+        background-color: var(--pick);
+      }
+    }
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    .hud * {
+      scrollbar-width: thin;
+      scrollbar-color: rgb(255 255 255 / 0.28) transparent;
+    }
+  }
+
+  /* -------------------------------------------------------------------------------------------------- panels */
+
+  .panel {
+    pointer-events: auto;
+    padding: var(--gap);
+    border: var(--line) solid var(--edge);
+    border-radius: var(--r);
+    background: var(--panel) padding-box;
+  }
+  /* What has a name in capitals: the panels over the battle. */
+  .left > h3,
+  .right > h3,
+  .display > h3,
+  .culling > h3,
+  .fps-card > h3,
+  .times > h4,
+  .tile > h3,
+  .facts h3,
+  .chart h3,
+  .help h3,
+  .browsers h3 {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: var(--t1);
+  }
+
+  .row {
+    display: flex;
+    align-items: flex-start;
+    gap: calc(var(--u) * 2);
+    padding: var(--h) 0;
+  }
+  .row > .i {
+    margin-top: calc((var(--l2) - var(--i2)) / 2);
+    color: var(--soft);
+  }
+  .row > dt {
+    flex: none;
+    color: var(--soft);
+  }
+  .row > dd {
+    flex: 1;
+    min-width: 0;
+    text-align: right;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .columns dt {
+    width: calc(var(--u) * 21);
+  }
+  .columns dd {
+    text-align: left;
+    text-wrap: balance;
+  }
+  .display dt {
+    width: calc(var(--u) * 18);
+  }
+  .ruled .row + .row {
+    border-top: var(--line) solid var(--rule);
+  }
+  .row dt,
+  .row dd,
+  .row .i {
+    transition: color 0.15s;
+  }
+  .row[data-tip]:hover :is(dt, .i) {
+    color: var(--ink);
+  }
+  .row dd.none,
+  .sub.none,
+  .num b.none {
+    color: var(--dim);
+    font-weight: 500;
+  }
+
+  /* ------------------------------------------------------------------------------------------------- buttons */
+
+  :where(.hud) button {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--m);
+    margin: 0;
+    padding: calc(var(--u) - var(--line)) calc(var(--u) * 2 + var(--h));
+    border: var(--line) solid transparent;
+    border-radius: var(--m);
+    background: none;
+    color: var(--soft);
+    font-family: inherit;
+    font-size: var(--t2);
+    line-height: var(--l2);
+    font-weight: 600;
+    font-feature-settings: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    transition:
+      color 0.15s,
+      background-color 0.15s,
+      border-color 0.15s;
+  }
+  :where(.hud) button:hover {
+    color: var(--ink);
+    background-color: rgb(255 255 255 / 0.1);
+  }
+  :where(.hud) button:active {
+    background-color: rgb(255 255 255 / 0.16);
+  }
+  :where(.hud) button:focus-visible,
+  :where(.hud) [tabindex]:focus-visible {
+    outline: calc(var(--line) * 2) solid #fff;
+    outline-offset: var(--line);
+  }
+  :where(.hud) button[aria-pressed="true"],
+  :where(.hud) button[aria-current="true"] {
+    color: #fff;
+    background-color: var(--pick-fill);
+    border-color: var(--pick);
+  }
+  :where(.hud) button:disabled {
+    color: var(--dim);
+    background-color: transparent;
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  :where(.hud) button:disabled[aria-pressed="true"] {
+    color: var(--ink);
+    background-color: var(--well);
+    border-color: var(--edge);
+  }
+  /* A button that is a panel of its own: a colour behind the panel's would not be seen. */
+  @media (hover: hover) {
+    button.panel:hover {
+      border-color: rgb(255 255 255 / 0.3);
+      background-image: linear-gradient(rgb(255 255 255 / 0.1) 0 0), var(--panel);
+    }
+  }
+  button.panel:active {
+    background-image: linear-gradient(rgb(255 255 255 / 0.16) 0 0), var(--panel);
+  }
+  .plain {
+    border-color: var(--edge);
+  }
+  .plain:hover {
+    border-color: rgb(255 255 255 / 0.3);
+  }
+  /* An icon has a little air of its own: without it, both ends of the button look alike. */
+  :is(.plain, .main) > .i {
+    margin-left: calc(var(--h) * -1);
+  }
+  .main {
+    padding: calc(var(--u) * 2 + var(--h)) calc(var(--u) * 5);
+    color: #04101f;
+    background-color: #e9eef5;
+  }
+  .main:hover {
+    color: #04101f;
+    background-color: #fff;
+  }
+  .main:active {
+    background-color: #cdd6e2;
+  }
+  .main.ok,
+  .main.ok:hover {
+    color: #04170a;
+    background-color: var(--own-ink);
+  }
+  :where(.hud) kbd {
+    display: inline-block;
+    min-width: var(--l2);
+    padding: 0 var(--u);
+    border: var(--line) solid var(--edge);
+    border-radius: var(--u);
+    background: rgb(255 255 255 / 0.07);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: var(--t2);
+    line-height: calc(var(--l2) - var(--line) * 2);
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* ------------------------------------------------------------------------------------------------- top bar */
+
+  .top {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--gap);
+    height: calc(var(--u) * 11);
+  }
+  .top::before {
+    /* Dims the sky behind the names, so that they read over a bright one. */
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: calc(var(--pad) * -1) calc(var(--pad) * -1) calc(var(--u) * -9);
+    background: linear-gradient(rgb(4 6 10 / 0.86), rgb(4 6 10 / 0.6) 50%, transparent);
+  }
+  .brand,
+  .scene-name {
+    display: flex;
+    align-items: center;
+    gap: var(--gap);
+    min-width: 0;
+  }
+  .scene-name {
+    justify-content: flex-end;
+  }
+  .mark {
+    flex: none;
+    width: calc(var(--u) * 11);
+    height: calc(var(--u) * 11);
+  }
+  .mark-own {
+    fill: currentColor;
+  }
+  .mark-three {
+    fill: none;
+    stroke: var(--three);
+    stroke-width: 3.5;
+    stroke-linejoin: round;
+  }
+  /* The mark of the engine in use, where both are there. */
+  .hud:not([data-engine="three"]) :is(.brand, .loading) .mark-three,
+  .hud:not([data-engine="dragonballz"]) :is(.brand, .loading) .mark-own {
+    display: none;
+  }
+  .names {
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .names > p {
+    color: var(--soft);
+  }
+  .top h1 {
+    font-size: var(--t5);
+    line-height: var(--l5);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  .hud[data-engine="three"] .top h1 {
+    color: var(--speed-ink);
+  }
+  .names > h2 {
+    font-size: var(--t4);
+    line-height: var(--l4);
+    font-weight: 650;
+  }
+  .emblem {
+    flex: none;
+    width: calc(var(--u) * 9);
+    height: calc(var(--u) * 9);
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .badge {
+    display: flex;
+    align-items: center;
+    gap: var(--m);
+    padding: var(--m) var(--gap);
+    border: var(--line) solid var(--speed);
+    border-radius: var(--r);
+    background: rgb(9 12 18 / 0.7);
+    color: var(--speed-ink);
+    font-weight: 650;
+    white-space: nowrap;
+  }
+  .badge.units {
+    border-color: rgb(242 200 103 / 0.55);
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+  .tabs {
+    pointer-events: auto;
+    position: relative;
+    display: flex;
+    gap: var(--u);
+    padding: calc(var(--u) - var(--line));
+    border: var(--line) solid var(--edge);
+    border-radius: calc(var(--u) * 2 + var(--h));
+    background: var(--panel) padding-box;
+  }
+
+  /* ---------------------------------------------------------------------------------------------- the armies */
+
+  .war {
+    display: grid;
+    grid-template-columns: 1fr calc(var(--u) * 34) 1fr;
+    align-items: center;
+    gap: var(--gap);
+  }
+  .army > .who {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--u);
+    white-space: nowrap;
+  }
+  .army .name {
+    font-weight: 600;
+  }
+  .army b {
+    font-size: var(--t4);
+    line-height: var(--l4);
+  }
+  .army > .more {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--t1);
+    line-height: var(--l1);
+    color: var(--soft);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .army.ash > :is(.who, .more) {
+    flex-direction: row-reverse;
+  }
+  :where(.dawn) .who > .name {
+    color: var(--gold);
+  }
+  :where(.dawn) .who > b {
+    color: #8cc4ff;
+  }
+  :where(.ash) .who > :is(.name, b) {
+    color: #ff8a75;
+  }
+  .track {
+    position: relative;
+    overflow: hidden;
+    height: calc(var(--u) * 2);
+    margin: var(--u) 0;
+    border-radius: var(--h);
+    background: rgb(255 255 255 / 0.12);
+  }
+  .track > i {
+    position: absolute;
+    inset: 0;
+    transform: scaleX(0);
+  }
+  :where(.dawn) .track > i {
+    background: linear-gradient(90deg, #1f6fc9, var(--dawn-fill));
+    transform-origin: right;
+  }
+  :where(.ash) .track > i {
+    background: linear-gradient(90deg, var(--ash-fill), #a92a19);
+    transform-origin: left;
+  }
+  .dawn .track > .front {
+    background: var(--dawn-bright);
+  }
+  .ash .track > .front {
+    background: var(--ash-bright);
+  }
+  .phase {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .phase > b {
+    font-size: var(--t4);
+    line-height: var(--l4);
+  }
+  .phase > span {
+    font-size: var(--t1);
+    line-height: var(--l1);
+    color: var(--soft);
+    text-wrap: balance;
+  }
+  .phase:where([data-winner="dawn"]) > span {
+    color: var(--gold);
+    font-weight: 650;
+  }
+  .phase:where([data-winner="ash"]) > span {
+    color: #ff8a75;
+    font-weight: 650;
+  }
+  .phase:where([data-winner="dawn"], [data-winner="ash"]) > b {
+    display: none;
+  }
+  .again {
+    margin-top: var(--u);
+    padding: calc(var(--h) - var(--line)) calc(var(--u) * 2);
+    border-color: var(--edge);
+    color: var(--ink);
+    font-size: var(--t1);
+    line-height: var(--l1);
+  }
+  .again > .i {
+    width: var(--i1);
+    height: var(--i1);
+  }
+
+  /* ------------------------------------------------------------------------------------------------ controls */
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 3);
+  }
+  .group {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 2);
+  }
+  .group > .label {
+    color: var(--soft);
+  }
+  .seg {
+    display: flex;
+    gap: var(--h);
+  }
+  /* Two waves, one or none, as loud as it is. */
+  .hud:not([data-loud="high"]) .speaker > .i:nth-child(1),
+  .hud:not([data-loud="low"]) .speaker > .i:nth-child(2),
+  .hud:is([data-loud="low"], [data-loud="high"]) .speaker > .i:nth-child(3) {
+    display: none;
+  }
+  .level {
+    --knob: calc(var(--bar) + (var(--u) + var(--line)) * 2);
+    --fill: var(--pick);
+    --rest: rgb(255 255 255 / 0.2);
+    position: relative;
+    display: flex;
+    flex: 0 1 calc(var(--u) * 18);
+    min-width: calc(var(--u) * 12);
+  }
+  .hud[data-loud="off"] .level {
+    --fill: var(--dim);
+  }
+  .level:hover {
+    --rest: rgb(255 255 255 / 0.32);
+  }
+  .level:has(:disabled) {
+    --fill: var(--dim);
+    --rest: rgb(255 255 255 / 0.2);
+    opacity: 0.55;
+  }
+  .volume {
+    appearance: none;
+    width: 100%;
+    /* As high as the buttons beside it. */
+    height: calc(var(--l2) + var(--u) * 2);
+    margin: 0;
+    border-radius: var(--m);
+    background: none;
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: pan-y;
+  }
+  /* The colour ends under the middle of the knob. */
+  .volume::-webkit-slider-runnable-track {
+    height: var(--bar);
+    border-radius: var(--bar);
+    background: linear-gradient(
+      90deg,
+      var(--fill) calc(var(--knob) / 2 + (100% - var(--knob)) * var(--full, 0.8)),
+      var(--rest) 0
+    );
+  }
+  .volume::-moz-range-track {
+    height: var(--bar);
+    border-radius: var(--bar);
+    background: var(--rest);
+  }
+  .volume::-moz-range-progress {
+    height: var(--bar);
+    border-radius: var(--bar);
+    background: var(--fill);
+  }
+  .volume::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--knob);
+    height: var(--knob);
+    margin-top: calc((var(--bar) - var(--knob)) / 2);
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
+    transition: transform 0.15s var(--ease);
+  }
+  .volume::-moz-range-thumb {
+    width: var(--knob);
+    height: var(--knob);
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
+    transition: transform 0.15s var(--ease);
+  }
+  .volume:enabled:is(:hover, .held)::-webkit-slider-thumb {
+    transform: scale(1.15);
+  }
+  .volume:enabled:is(:hover, .held)::-moz-range-thumb {
+    transform: scale(1.15);
+  }
+  .volume:focus-visible {
+    outline: calc(var(--line) * 2) solid #fff;
+    outline-offset: var(--line);
+  }
+  .volume:disabled {
+    cursor: not-allowed;
+  }
+  /* How loud, over the knob while a hand is on it. */
+  .level > output {
+    position: absolute;
+    z-index: 1;
+    left: calc(var(--knob) / 2 + (100% - var(--knob)) * var(--full, 0.8));
+    bottom: calc(100% + var(--u) * 3);
+    width: calc(var(--u) * 12);
+    margin-left: calc(var(--u) * -6);
+    padding: var(--h) 0;
+    border: var(--line) solid rgb(255 255 255 / 0.22);
+    border-radius: var(--m);
+    background: var(--solid);
+    font-weight: 600;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  .volume:enabled:is(.held, :focus-visible) + output {
+    opacity: 1;
+  }
+  @media (hover: hover) {
+    .volume:enabled:hover + output {
+      opacity: 1;
+    }
+  }
+  .engines > [data-engine-id="dragonballz"] {
+    --pick: var(--own);
+    --pick-fill: rgb(63 185 80 / 0.24);
+  }
+
+  /* ------------------------------------------------------------------------------------------------- numbers */
+
+  .row > .engine-name {
+    color: var(--speed-ink);
+  }
+  .row.dawn > :is(.i, dd) {
+    color: var(--dawn);
+  }
+  .row.ash > :is(.i, dd) {
+    color: var(--ash);
+  }
+  .saved > .i {
+    color: var(--gpu);
+  }
+  .saved:where(:has(.none)) > .i {
+    color: var(--dim);
+  }
+
+  .fps-card {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr) auto;
+    gap: 0 calc(var(--u) * 4);
+  }
+  .fps-card > h3 {
+    grid-area: 1 / 1 / 2 / 3;
+  }
+  .fps-card .who {
+    color: var(--speed-ink);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .big {
+    grid-area: 2 / 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: calc(var(--u) * 24);
+  }
+  .fps {
+    color: var(--speed-ink);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .big > .fps {
+    margin-top: var(--u);
+    font-size: var(--t8);
+    line-height: var(--l8);
+  }
+  .big > p {
+    padding: var(--h) 0;
+    color: var(--soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .fps-card > canvas {
+    grid-area: 2 / 2;
+    font-size: var(--t1);
+    width: 100%;
+    /* As high as the card without having a say in it: a canvas would otherwise keep the shape of its pixels. */
+    height: 0;
+    min-height: 100%;
+  }
+  .times {
+    grid-area: 1 / 3 / 3 / 4;
+    padding-left: calc(var(--u) * 4);
+    border-left: var(--line) solid var(--rule);
+  }
+  .times dt {
+    width: calc(var(--u) * 14);
+  }
+  .times dd {
+    min-width: calc(var(--u) * 13);
+  }
+
+  /* Four alike, with a line in the middle of each gap. */
+  .meters {
+    --between: calc(var(--u) * 3);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: calc(var(--between) * 2 + var(--line));
+  }
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .tile + .tile::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 calc(var(--between) * -1 - var(--line));
+    border-left: var(--line) solid var(--rule);
+  }
+  .tile > h3 {
+    white-space: nowrap;
+  }
+  .tile span {
+    font-weight: 500;
+    color: var(--soft);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .sub {
+    min-height: var(--l1);
+    font-size: var(--t1);
+    line-height: var(--l1);
+    color: var(--soft);
+    white-space: nowrap;
+  }
+  .num > b {
+    font-size: var(--t5);
+    line-height: var(--l5);
+    white-space: nowrap;
+  }
+  .num > b.none {
+    font-size: var(--t3);
+  }
+  :where(.tile.cpu) b:not(.none) {
+    color: var(--cpu-ink);
+  }
+  :where(.tile.gpu) b:not(.none) {
+    color: var(--gpu-ink);
+  }
+  :where(.tile.vram) b:not(.none) {
+    color: var(--vram-ink);
+  }
+  :where(.tile.ram) b:not(.none) {
+    color: var(--ram-ink);
+  }
+  .tile > canvas {
+    /* In pixels: a share of an open height would let the canvas ask for the shape of its pixels. */
+    flex: 1 1 1px;
+    width: 100%;
+    height: 1px;
+    margin-top: var(--u);
+  }
+  /* Where the graph would be, when the browser doesn't tell. */
+  .void {
+    display: none;
+    flex: 1 1 1px;
+    place-items: center;
+    margin-top: var(--u);
+    border: var(--line) dashed var(--edge);
+    border-radius: var(--u);
+    color: var(--dim);
+  }
+  .meter {
+    position: relative;
+    overflow: hidden;
+    height: calc(var(--u) * 2);
+    border-radius: var(--h);
+    background: rgb(255 255 255 / 0.12);
+  }
+  .meter > i {
+    position: absolute;
+    inset: 0;
+    background: var(--speed);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s linear;
+    /* Its own layer from the start: made at the first movement, it cost both engines a frame of 33 ms. */
+    will-change: transform;
+  }
+  .sub > .meter {
+    top: calc((var(--l1) - var(--u) * 2) / 2);
+  }
+  :where(.sub) > .meter > i {
+    background: var(--ram);
+  }
+  .hud[data-missing*="c"] canvas[data-graph^="cpu"],
+  .hud[data-missing*="g"] canvas[data-graph^="gpu"],
+  .hud[data-missing*="v"] canvas[data-graph="vram"],
+  .hud[data-missing*="m"] :is(canvas[data-graph="ram"], .sub > .meter) {
+    display: none;
+  }
+  .hud[data-missing*="c"] .tile.cpu > .void,
+  .hud[data-missing*="g"] .tile.gpu > .void,
+  .hud[data-missing*="v"] .tile.vram > .void,
+  .hud[data-missing*="m"] .tile.ram > .void {
+    display: grid;
+  }
+
+  /* ---------------------------------------------------------------------------------------------- scene info */
+
+  .read {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--u) * 2);
+  }
+  .read p,
+  .about dd,
+  .key li,
+  .metrics p,
+  .metrics li,
+  .words dd {
+    color: var(--soft);
+    font-weight: 450;
+    text-wrap: pretty;
+  }
+  .read > h3:where(:not(:first-child)) {
+    margin-top: var(--u);
+    padding-top: calc(var(--u) * 2);
+    border-top: var(--line) solid var(--rule);
+  }
+  .read a {
+    pointer-events: auto;
+    color: var(--ink);
+    text-underline-offset: 0.2em;
+  }
+  .read a:hover {
+    color: #fff;
+  }
+  .read a:focus-visible {
+    border-radius: var(--h);
+    outline: calc(var(--line) * 2) solid #fff;
+    outline-offset: var(--line);
+  }
+  .legend {
+    display: flex;
+    gap: calc(var(--u) * 2);
+  }
+  .legend > .i {
+    margin-top: calc((var(--l2) - var(--i2)) / 2);
+  }
+  .legend.dawn :is(.i, h4) {
+    color: var(--dawn);
+  }
+  .legend.ash :is(.i, h4) {
+    color: var(--ash);
+  }
+  .key > li {
+    display: grid;
+    grid-template-columns: repeat(2, calc(var(--u) * 5)) minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--h);
+    padding: var(--h) 0;
+  }
+  .key i {
+    height: calc(var(--u) * 2);
+    background: rgb(255 255 255 / 0.16);
+  }
+  .key :where(i) + i {
+    margin-right: calc(var(--u) * 2 - var(--h));
+  }
+  .key .stand.dawn {
+    background: var(--dawn-fill);
+  }
+  .key .stand.ash {
+    background: var(--ash-fill);
+  }
+  .key .front.dawn {
+    background: var(--dawn-bright);
+  }
+  .key .front.ash {
+    background: var(--ash-bright);
+  }
+  .keys > div {
+    display: grid;
+    grid-template-columns: calc(var(--u) * 26) minmax(0, 1fr);
+    align-items: center;
+    gap: calc(var(--u) * 2);
+    padding: var(--h) 0;
+  }
+  .keys dt {
+    display: flex;
+    gap: var(--h);
+  }
+  .keys dd {
+    color: var(--soft);
+  }
+  .about {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(var(--u) * 4);
+  }
+  .about dt {
+    font-weight: 650;
+    color: var(--engine);
+  }
+  .is-dragonballz > dt {
+    color: var(--own-ink);
+  }
+  .is-three > dt {
+    color: var(--three-ink);
+  }
+  .by-touch {
+    display: none;
+  }
+  @media (pointer: coarse) {
+    button > kbd {
+      display: none;
+    }
+    .by-touch {
+      display: block;
+    }
+    .by-keys {
+      display: none;
+    }
+  }
+  .help > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap);
+    margin-bottom: var(--u);
+  }
+
+  /* ------------------------------------------------------------------------------------------------- metrics */
+
+  .metrics {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+  .charts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .facts > .panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--m);
+  }
+  /* A card's last words stand at its foot, so that cards side by side end alike. */
+  :where(.facts > .panel) > p:last-child {
+    margin-top: auto;
+    padding-top: var(--m);
+    border-top: var(--line) solid var(--rule);
+  }
+  .facts :where(p) b {
+    color: var(--ink);
+  }
+  .chart {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--u) * 2);
+  }
+  .chart > header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--gap);
+    height: var(--l5);
+  }
+  .chart .num {
+    display: flex;
+    align-items: baseline;
+    gap: var(--m);
+    white-space: nowrap;
+  }
+  :where(.chart.frames) .num > b {
+    color: var(--speed-ink);
+  }
+  :where(.chart.cpu) .num > b:not(.none) {
+    color: var(--cpu-ink);
+  }
+  :where(.chart.gpu) .num > b:not(.none) {
+    color: var(--gpu-ink);
+  }
+  .chart > canvas {
+    width: 100%;
+    height: calc(var(--u) * 26);
+    font-size: var(--t1);
+    touch-action: pan-y;
+    cursor: crosshair;
+  }
+  .none-note {
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--u) * 2);
+  }
+  .chart > .none-note {
+    height: calc(var(--u) * 26);
+    border: var(--line) dashed var(--edge);
+    border-radius: var(--u);
+  }
+  /* Here alone, over all that is said of a paragraph on that page. */
+  .hud:not([data-missing*="c"]) [data-none="cpu"],
+  .hud:not([data-missing*="g"]) [data-none="gpu"],
+  .hud:where(:not(.no-lods)) [data-none="lods"],
+  .chart [data-none="frames"] {
+    display: none;
+  }
+  .hud[data-missing*="c"] [data-none="cpu"],
+  .hud[data-missing*="g"] [data-none="gpu"] {
+    display: flex;
+  }
+  .lods {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--m);
+  }
+  .no-lods .lods {
+    display: none;
+  }
+  .no-lods [data-none="lods"] {
+    flex: 1;
+    display: flex;
+    min-height: calc(var(--u) * 16);
+    border: var(--line) dashed var(--edge);
+    border-radius: var(--u);
+  }
+  .lods > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--h) calc(var(--u) * 2);
+  }
+  :where(.lods > div) > span:first-child {
+    color: var(--soft);
+  }
+  .bar i {
+    display: block;
+    height: calc(var(--u) * 2);
+    border-radius: 0 var(--h) var(--h) 0;
+    background: var(--speed);
+    transform-origin: left;
+  }
+  .lods .bar {
+    grid-column: 1 / -1;
+    border-radius: var(--h);
+    background: rgb(255 255 255 / 0.08);
+  }
+  .words {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--u);
+  }
+  .words dt {
+    font-weight: 650;
+  }
+  .facts li {
+    position: relative;
+    padding-left: var(--gap);
+  }
+  .facts ul {
+    display: grid;
+    gap: var(--h);
+  }
+  .facts li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: calc((var(--l2) - var(--u)) / 2);
+    width: var(--u);
+    height: var(--u);
+    background: var(--dim);
+  }
+
+  /* ---------------------------------------------------------------------------------------------- comparison */
+
+  .compare {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--u) * 5);
+    padding: calc(var(--u) * 6);
+    background: linear-gradient(rgb(19 25 35 / 0.95), rgb(8 11 17 / 0.95) 60%) padding-box;
+  }
+  .compare h2 {
+    font-size: var(--t5);
+    line-height: var(--l5);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .compare :where(header) p {
+    font-size: var(--t3);
+    line-height: var(--l3);
+    color: var(--soft);
+    text-wrap: pretty;
+  }
+  .compare footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--gap);
+  }
+  .compare footer > .plain {
+    padding: calc(var(--u) * 2 + var(--h)) calc(var(--u) * 5);
+  }
+
+  /* Before it runs: the two of them, face to face. */
+  .versus {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: stretch;
+    gap: calc(var(--u) * 4);
+    margin-bottom: calc(var(--u) * 5);
+  }
+  .versus > .side {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 3);
+    min-width: 0;
+    padding: calc(var(--u) * 4) calc(var(--u) * 3);
+    border: var(--line) solid var(--edge);
+    border-radius: var(--r);
+  }
+  .versus > .side {
+    border-color: var(--engine);
+  }
+  .versus > .is-dragonballz {
+    text-align: left;
+    border-color: rgb(63 185 80 / 0.45);
+    background: linear-gradient(90deg, rgb(63 185 80 / 0.16), transparent);
+  }
+  .versus > .is-three {
+    flex-direction: row-reverse;
+    border-color: rgb(164 123 255 / 0.45);
+    background: linear-gradient(270deg, rgb(164 123 255 / 0.18), transparent);
+    text-align: right;
+  }
+  .versus .mark {
+    width: calc(var(--u) * 12);
+    height: calc(var(--u) * 12);
+  }
+  .versus .what {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+  :where(.versus) .what > span {
+    font-size: var(--t2);
+    line-height: var(--l2);
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--soft);
+  }
+  .versus .side b {
+    color: var(--engine);
+  }
+  .versus .is-dragonballz b {
+    color: var(--own-ink);
+  }
+  .versus .is-three b {
+    color: var(--three-ink);
+  }
+  .versus > .against {
+    align-self: center;
+    font-size: var(--t3);
+    line-height: var(--l3);
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--soft);
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .steps > li {
+    display: flex;
+    gap: calc(var(--u) * 2);
+    padding: var(--gap);
+    border-radius: var(--m);
+    background: var(--well);
+    text-wrap: pretty;
+  }
+  .steps .i {
+    margin-top: calc((var(--l2) - var(--i2)) / 2);
+    color: var(--gold);
+  }
+
+  /* After it: who was faster, and by how much. */
+  .verdict {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 4);
+  }
+  .verdict > .mark {
+    width: calc(var(--u) * 13);
+    height: calc(var(--u) * 13);
+  }
+  .verdict > .i {
+    width: calc(var(--u) * 10);
+    height: calc(var(--u) * 10);
+    stroke-width: 1.1;
+    color: var(--dawn);
+  }
+  .verdict:where(.is-short) > .i {
+    color: var(--gold);
+  }
+  .verdict[style] h2 {
+    color: var(--engine);
+  }
+  .verdict.is-dragonballz h2 {
+    color: var(--own-ink);
+  }
+  .verdict.is-three h2 {
+    color: var(--three-ink);
+  }
+  .table .line {
+    display: grid;
+    grid-template-columns: calc(var(--u) * 34) minmax(0, 1fr) repeat(4, calc(var(--u) * 21));
+    align-items: baseline;
+    gap: var(--gap);
+    padding: var(--h) 0;
+  }
+  .table .line > :nth-child(n + 3) {
+    text-align: right;
+  }
+  .table .head {
+    padding-bottom: var(--m);
+    font-size: var(--t1);
+    line-height: var(--l1);
+    color: var(--soft);
+  }
+  .round {
+    padding: calc(var(--u) * 2) 0;
+    border-top: var(--line) solid var(--rule);
+  }
+  .round:last-child {
+    padding-bottom: 0;
+  }
+  .round > h4 {
+    display: flex;
+    gap: calc(var(--u) * 2);
+  }
+  .round > h4 > span {
+    font-weight: 500;
+    color: var(--soft);
+  }
+  .line > .who {
+    color: var(--soft);
+  }
+  .line > .v {
+    color: var(--soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .line > .v.none {
+    color: var(--dim);
+  }
+  .line > .v.best {
+    color: var(--ink);
+    font-weight: 650;
+  }
+  .line > .bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(var(--u) * 13);
+    align-items: baseline;
+    gap: calc(var(--u) * 2);
+  }
+  .line > .bar > :where(span) {
+    align-self: center;
+  }
+  .line > .bar b {
+    font-size: var(--t4);
+    line-height: var(--l4);
+    color: var(--soft);
+  }
+  .line > .bar b.best {
+    color: var(--ink);
+  }
+  .line > .bar i {
+    height: calc(var(--u) * 3);
+    animation: hud-grow 0.7s var(--ease) backwards;
+  }
+  .round:nth-child(3) i {
+    animation-delay: 0.08s;
+  }
+  .round:nth-child(4) i {
+    animation-delay: 0.16s;
+  }
+  .line[style] > .bar i {
+    background: var(--engine);
+  }
+  .line.is-dragonballz > .bar i {
+    background: linear-gradient(90deg, #2c8a3c, var(--own));
+  }
+  .line.is-three > .bar i {
+    background: linear-gradient(90deg, #7450c8, var(--three));
+  }
+  .note {
+    display: flex;
+    gap: calc(var(--u) * 2);
+    color: var(--soft);
+    text-wrap: pretty;
+  }
+  .note > .i {
+    margin-top: calc((var(--l2) - var(--i2)) / 2);
+  }
+  :where(.main[data-do="copy"].ok) > .i:first-child,
+  :where(.main[data-do="copy"]:not(.ok)) > .i:nth-child(2) {
+    display: none;
+  }
+
+  /* While it runs. It stands over the screens too: the next battle is made ready under it. */
+  .running {
+    z-index: 6;
+  }
+  .running > .line {
+    display: flex;
+    align-items: center;
+    gap: var(--gap);
+  }
+  .running [data-t="doing"] {
+    flex: 1;
+    min-width: 0;
+    color: var(--soft);
+  }
+  .running .v {
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  .running > .meter {
+    margin-top: calc(var(--u) * 2);
+    height: var(--u);
+  }
+  .pulse {
+    flex: none;
+    width: calc(var(--u) * 2);
+    height: calc(var(--u) * 2);
+    border-radius: 50%;
+    background: var(--speed-ink);
+    animation: hud-pulse 1.4s ease-in-out infinite alternate;
+  }
+
+  /* ------------------------------------------------------------------------------------------- announcements */
+
+  .announce {
+    max-width: 100%;
+  }
+  .announce > p {
+    position: relative;
+    padding: calc(var(--u) * 2) calc(var(--u) * 16);
+    opacity: 0;
+    font-size: var(--t6);
+    line-height: var(--l6);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-align: center;
+    text-wrap: balance;
+    color: #fff;
+    background: linear-gradient(90deg, transparent, rgb(4 6 10 / 0.76) 22% 78%, transparent);
+    transition: opacity 0.5s;
+    will-change: opacity;
+  }
+  /* A thin line above and one below, in the colour of the side that it is about. */
+  .announce > p::before,
+  .announce > p::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    height: var(--line);
+    background: linear-gradient(90deg, transparent, currentColor 35% 65%, transparent);
+    opacity: 0.6;
+    transform: scaleX(0.3);
+    transition: transform 0.9s var(--ease);
+    /* Layers from the start, as the bars': the first caption cost a frame of 60 ms. */
+    will-change: transform;
+  }
+  .announce > p::before {
+    top: 0;
+  }
+  .announce > p::after {
+    bottom: 0;
+  }
+  .announce[data-side="dawn"] > p {
+    color: #ffe2a0;
+  }
+  .announce[data-side="ash"] > p {
+    color: #ffa391;
+  }
+  .announce.on > p {
+    /* It fades in where it stands: sliding as well cost both engines a frame of 30 ms. */
+    opacity: 1;
+  }
+  .announce.on > p::before,
+  .announce.on > p::after {
+    transform: none;
+  }
+
+  /* ----------------------------------------------------------------------------------------- loading, failed */
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: grid;
+    align-content: safe center;
+    justify-items: center;
+    overflow: auto;
+    padding: calc(var(--u) * 5) calc(var(--u) * 5) 14vh;
+    pointer-events: auto;
+    /* The first light on the left, the fire on the right: as index.html has it before all this is here. */
+    background: #070a0f
+      linear-gradient(100deg, rgb(242 190 90 / 0.2), transparent 42%, transparent 58%, rgb(217 64 43 / 0.24));
+    transition: opacity 0.4s;
+  }
+  /* The comparison's own bar stands above. */
+  .comparing .loading {
+    padding: 22vh calc(var(--u) * 5) calc(var(--u) * 5);
+  }
+  /* All that comes later is drawn once now. What nobody can see isn't drawn at all, hence a little of each. */
+  .warming > .loading {
+    opacity: 0.99;
+  }
+  .warming :is([data-bar], .bar > i):not([data-bar="loading"], [data-bar="progress"]) {
+    /* Beside the transform that it has of its own. */
+    scale: 0.437 1;
+  }
+  .warming .announce > p {
+    opacity: 0.02;
+    animation: none;
+    transition: none;
+  }
+  .screen.gone {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sight {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+    opacity: 0.34;
+    pointer-events: none;
+    mask-image: linear-gradient(transparent, #000 30%, #000 70%, rgb(0 0 0 / 0.3));
+    animation: hud-in 1s ease-out backwards;
+  }
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(100%, calc(var(--u) * 100));
+    text-align: center;
+  }
+  .card > .mark {
+    width: calc(var(--u) * 26);
+    height: calc(var(--u) * 26);
+    margin-bottom: calc(var(--u) * 4);
+  }
+  .card > .title {
+    font-size: var(--t6);
+    line-height: var(--l6);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .hud[data-engine="three"] .loading .title {
+    color: var(--speed-ink);
+  }
+  .card > .scene {
+    color: var(--gold);
+    font-size: var(--t4);
+    line-height: var(--l4);
+  }
+  .loading .meter {
+    width: 100%;
+    height: calc(var(--u) + var(--h));
+    margin: calc(var(--u) * 7) 0 calc(var(--u) * 2);
+  }
+  /* The two armies come from the ends and meet in the middle when it is ready. */
+  .meet > .dawn {
+    overflow: hidden;
+    right: 50%;
+    background: linear-gradient(90deg, #1f6fc9, var(--dawn));
+  }
+  .meet > .ash {
+    overflow: hidden;
+    left: 50%;
+    background: linear-gradient(90deg, var(--ash), #a92a19);
+    transform-origin: right;
+  }
+  .meet > i::after {
+    /* Something moves while a long step goes on. */
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent);
+    animation: hud-sweep 1.8s ease-in-out infinite;
+  }
+  .meet > .ash::after {
+    animation-direction: reverse;
+  }
+  .doing {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--gap);
+    width: 100%;
+    color: var(--soft);
+  }
+  .doing > .v {
+    color: var(--ink);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .help-text {
+    margin-top: calc(var(--u) * 2);
+    font-size: var(--t3);
+    line-height: var(--l3);
+    color: var(--soft);
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+  .failed > .card {
+    width: min(100%, calc(var(--u) * 120));
+  }
+  .browsers {
+    width: 100%;
+    margin-top: calc(var(--u) * 6);
+    padding: var(--gap) calc(var(--u) * 4) var(--m);
+    border: var(--line) solid var(--edge);
+    border-radius: var(--r);
+    background: var(--panel) padding-box;
+    text-align: left;
+  }
+  .browsers h3 {
+    margin-bottom: var(--m);
+  }
+  .browsers li {
+    white-space: nowrap;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--gap);
+    padding: var(--m) 0;
+    border-top: var(--line) solid var(--rule);
+  }
+  .browsers li > span {
+    white-space: normal;
+    color: var(--soft);
+    text-align: right;
+  }
+  .card > .main {
+    margin-top: calc(var(--u) * 6);
+  }
+  .copying {
+    position: fixed;
+    opacity: 0;
+  }
+
+  /* --------------------------------------------------------------------------------------- what one points at */
+
+  .tip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 7;
+    width: max-content;
+    max-width: calc(var(--u) * 76);
+    padding: calc(var(--u) * 2) var(--gap);
+    border: var(--line) solid rgb(255 255 255 / 0.22);
+    border-radius: var(--m);
+    background: var(--solid);
+    font-weight: 450;
+    text-wrap: pretty;
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  .tip.on {
+    opacity: 1;
+  }
+
+  /* ----------------------------------------------------------------------------- from a small desktop to a 4K */
+
+  .hud[data-form="wide"] {
+    display: grid;
+    grid-template: auto auto minmax(0, 1fr) auto auto / auto minmax(0, 1fr) auto;
+    gap: var(--gap);
+    padding: var(--pad) max(var(--pad), var(--safe-r)) max(var(--pad), var(--safe-b))
+      max(var(--pad), var(--safe-l));
+  }
+  .hud[data-form="wide"] .sheet {
+    display: contents;
+  }
+  .hud[data-form="wide"] :is(.quick, .menu, .quick + .speaker) {
+    display: none;
+  }
+  .hud[data-form="wide"] .top {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+  .hud[data-form="wide"] :is(.tabs button, .mode) {
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .hud[data-form="wide"] .tabs button {
+    position: relative;
+    width: calc(var(--u) * 27);
+    padding: var(--u) 0;
+    border-color: transparent;
+  }
+  .hud[data-form="wide"] .tabs button[aria-current="true"] {
+    background-color: transparent;
+  }
+  /* It says nothing that the name beside it doesn't, and here there is no room for both. */
+  @media (max-width: 1379px) {
+    .hud[data-form="wide"] .mode {
+      display: none;
+    }
+  }
+  /* What is chosen slides from one to the other. */
+  .hud[data-form="wide"] .tabs::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--u) - var(--line)) auto calc(var(--u) - var(--line)) calc(var(--u) - var(--line));
+    width: calc(var(--u) * 27);
+    border: var(--line) solid var(--pick);
+    border-radius: var(--m);
+    background: var(--pick-fill);
+    transform: translateX(calc(var(--at, 0) * var(--u) * 28));
+    transition: transform 0.28s var(--ease);
+  }
+  .hud[data-tab="scene"] .tabs {
+    --at: 1;
+  }
+  .hud[data-tab="metrics"] .tabs {
+    --at: 2;
+  }
+  .hud[data-tab="comparison"] .tabs {
+    --at: 3;
+  }
+  .hud[data-form="wide"] .war {
+    grid-area: 2 / 1 / 3 / -1;
+    justify-self: center;
+    /* Between the widest panels at the sides, whichever tab is open. */
+    width: min(calc(var(--u) * 160), calc(100vw - var(--u) * 148 - var(--pad) * 2 - var(--gap) * 2));
+  }
+  .hud[data-form="wide"] :is(.left, .right) {
+    align-self: start;
+    max-height: 100%;
+    overflow-y: auto;
+    animation: hud-in 0.25s ease-out;
+  }
+  .hud[data-form="wide"] .left {
+    grid-area: 2 / 1 / 4 / 2;
+    width: calc(var(--u) * 70);
+  }
+  .hud[data-form="wide"] .right {
+    grid-area: 2 / 3 / 4 / 4;
+    width: calc(var(--u) * 58);
+  }
+  .hud[data-form="wide"] .read {
+    width: calc(var(--u) * 74);
+  }
+  .hud[data-form="wide"] .running {
+    grid-area: 3 / 1 / 4 / -1;
+    place-self: start center;
+    width: calc(var(--u) * 160);
+  }
+  .hud[data-form="wide"] .announce {
+    grid-area: 3 / 1 / 4 / -1;
+    place-self: start center;
+    margin-top: calc(var(--u) * 16);
+  }
+  /* The large panels stand where the words would be. */
+  .hud[data-form="wide"]:where([data-tab="metrics"], [data-tab="comparison"]) .announce {
+    visibility: hidden;
+  }
+  .hud[data-form="wide"] .help {
+    grid-area: 3 / 1 / 4 / -1;
+    place-self: end center;
+    width: calc(var(--u) * 72);
+    animation: hud-rise 0.3s var(--ease);
+  }
+  .hud[data-form="wide"] .controls {
+    grid-area: 4 / 1 / 5 / -1;
+    justify-self: center;
+    max-width: 100%;
+    padding: var(--m) var(--m) var(--m) var(--gap);
+  }
+  /* Where a screen's pixels round the others up, the volume gives way. */
+  .hud[data-form="wide"] .sounds {
+    min-width: 0;
+  }
+  .hud[data-form="wide"] .group + .group {
+    padding-left: calc(var(--u) * 3);
+    border-left: var(--line) solid var(--rule);
+  }
+  .hud[data-form="wide"] .base {
+    grid-area: 5 / 1 / 6 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 2.15fr) minmax(0, 3fr) calc(var(--u) * 47) calc(var(--u) * 58);
+    gap: var(--gap);
+  }
+  .hud[data-form="wide"] .metrics {
+    grid-area: 3 / 1 / 6 / -1;
+    align-self: end;
+    max-height: 100%;
+    overflow-y: auto;
+    border-radius: var(--r);
+    pointer-events: auto;
+    animation: hud-rise 0.3s var(--ease);
+  }
+  .hud[data-form="wide"] .compare {
+    grid-area: 3 / 1 / 6 / -1;
+    place-self: center;
+    width: calc(var(--u) * 220);
+    max-height: 100%;
+    overflow-y: auto;
+    animation: hud-rise 0.3s var(--ease);
+  }
+  .hud[data-form="wide"] .compare:where(:not(:has(.table))) {
+    width: calc(var(--u) * 176);
+    text-align: center;
+  }
+  .hud[data-form="wide"] .compare:not(:has(.table)) .verdict {
+    flex-direction: column;
+  }
+  .hud[data-form="wide"] .steps {
+    text-align: left;
+  }
+
+  /* Little width: the graph of the frames gets the whole of it, under its number. */
+  .dense .fps-card {
+    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) auto;
+    gap: 0 var(--gap);
+  }
+  .hud.dense .base {
+    grid-template-columns: minmax(0, 2.05fr) minmax(0, 3.1fr) calc(var(--u) * 47) calc(var(--u) * 58);
+  }
+  .dense .meters {
+    --between: calc(var(--u) * 2);
+  }
+  .dense .fps-card > h3 {
+    grid-area: 1 / 1;
+  }
+  .dense .big {
+    grid-area: 2 / 1;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: baseline;
+    gap: calc(var(--u) * 2);
+  }
+  :where(.dense) .big > .fps {
+    margin-top: 0;
+    font-size: var(--t7);
+    line-height: var(--l7);
+  }
+  .dense .big > p {
+    padding: 0;
+  }
+  .dense .fps-card > canvas {
+    grid-area: 3 / 1;
+  }
+  .dense .times {
+    grid-area: 1 / 2 / 4 / 3;
+    padding-left: var(--gap);
+  }
+
+  /* Little height: the gaps give way. */
+  .hud.short .read {
+    gap: var(--u);
+  }
+  .short .chart > :is(canvas, .none-note) {
+    height: calc(var(--u) * 14);
+  }
+  .short .facts > .panel {
+    gap: var(--u);
+  }
+  .hud.short .compare {
+    gap: calc(var(--u) * 2 + var(--h));
+    padding: calc(var(--u) * 3 + var(--h)) calc(var(--u) * 4);
+  }
+  .short .versus {
+    margin-bottom: calc(var(--u) * 3);
+  }
+  .short .round {
+    padding: var(--u) 0;
+  }
+
+  /* ---------------------------------------------------------------------------------- phones and small windows */
+
+  .hud[data-form="compact"] {
+    --pad: calc(var(--u) * 2);
+    display: grid;
+    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) auto auto;
+    gap: var(--m);
+    padding: max(var(--pad), var(--safe-t)) max(var(--pad), var(--safe-r)) max(var(--pad), var(--safe-b))
+      max(var(--pad), var(--safe-l));
+  }
+  .hud[data-form="compact"] .top {
+    display: none;
+  }
+  .quick {
+    grid-area: 1 / 1;
+    justify-self: start;
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 2);
+    height: calc(var(--u) * 11);
+    padding: 0 var(--gap);
+  }
+  .quick > .fps {
+    min-width: 2ch;
+    font-size: var(--t6);
+    line-height: var(--l6);
+    text-align: right;
+  }
+  .quick > .names {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--t1);
+    line-height: var(--l1);
+  }
+  .quick .unit {
+    color: var(--soft);
+  }
+  .quick .who {
+    color: var(--speed-ink);
+    font-weight: 650;
+  }
+  .quick + .speaker {
+    grid-area: 1 / 2;
+  }
+  .menu {
+    grid-area: 1 / 3;
+  }
+  :is(.menu, .quick + .speaker) {
+    width: calc(var(--u) * 11);
+    height: calc(var(--u) * 11);
+    padding: 0;
+    color: var(--ink);
+  }
+  :is(.menu, .quick + .speaker) > .i {
+    width: calc(var(--u) * 5);
+    height: calc(var(--u) * 5);
+  }
+  .hud.open .menu > .i:first-child,
+  .hud:not(.open) .menu > .i:last-child {
+    display: none;
+  }
+  .hud[data-form="compact"] .war {
+    grid-area: 2 / 1 / 3 / -1;
+    grid-template-columns: minmax(0, 1fr) calc(var(--u) * 20) minmax(0, 1fr);
+    gap: calc(var(--u) * 2);
+    padding: var(--m) calc(var(--u) * 2 + var(--h));
+  }
+  .hud[data-form="compact"] .army .name {
+    font-size: var(--t1);
+    line-height: var(--l1);
+  }
+  /* Upright, the armies share the width and the time stands under them, on one line with what happens. */
+  .hud[data-form="compact"][data-sheet="bottom"] .war {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 calc(var(--u) * 5);
+  }
+  .hud[data-form="compact"][data-sheet="bottom"] .phase {
+    grid-area: 2 / 1 / 3 / -1;
+    flex-direction: row;
+    justify-content: center;
+    gap: calc(var(--u) * 2);
+  }
+  .hud[data-form="compact"]:where([data-sheet="bottom"]) .phase > b {
+    font-size: var(--t1);
+    line-height: var(--l1);
+  }
+  .hud[data-form="compact"] .again {
+    margin-top: 0;
+    padding: var(--u) calc(var(--u) * 3);
+  }
+  /* Reading comes first there: the controls are on the first tab. */
+  .hud[data-form="compact"][data-tab="scene"] :is(.controls, .base) {
+    display: none;
+  }
+  .hud[data-form="compact"] .running {
+    grid-area: 3 / 1 / 4 / -1;
+    align-self: start;
+  }
+  .hud[data-form="compact"] .announce {
+    grid-area: 3 / 1 / 4 / -1;
+    place-self: start center;
+    margin-top: calc(var(--u) * 6);
+  }
+  .hud[data-form="compact"] .announce > p {
+    padding: var(--m) calc(var(--u) * 8);
+    font-size: var(--t5);
+    line-height: var(--l5);
+  }
+  .hud[data-form="compact"] .help {
+    grid-area: 3 / 1 / 4 / -1;
+    place-self: end start;
+    width: min(100%, calc(var(--u) * 78));
+  }
+  .hud[data-form="compact"] .sheet {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--u) * 2);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    pointer-events: auto;
+    background: rgb(9 12 18 / 0.96);
+    border: var(--line) solid var(--edge);
+    padding: 0 calc(var(--u) * 2) calc(var(--u) * 2);
+  }
+  .hud[data-form="compact"][data-sheet="bottom"] .sheet {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 62%;
+    border-width: var(--line) 0 0;
+    border-radius: calc(var(--r) * 2) calc(var(--r) * 2) 0 0;
+    padding-bottom: max(calc(var(--u) * 3), var(--safe-b));
+  }
+  .hud[data-form="compact"][data-sheet="side"] .sheet {
+    position: relative;
+    grid-area: 2 / 1 / 3 / -1;
+    justify-self: end;
+    max-height: 100%;
+    width: min(60%, calc(var(--u) * 104));
+    border-radius: calc(var(--r) * 1.5);
+  }
+  .hud[data-form="compact"] .tabs {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    flex: none;
+    gap: var(--h);
+    margin: 0 calc(var(--u) * -2);
+    padding: calc(var(--u) * 2);
+    border: 0;
+    border-bottom: var(--line) solid var(--rule);
+    border-radius: 0;
+    background: #0a0d13;
+  }
+  .hud[data-form="compact"] .tabs button {
+    flex: 1 1 auto;
+    width: auto;
+    padding: calc(var(--u) * 3) var(--u);
+  }
+  .hud[data-form="compact"] .sheet .panel {
+    flex: none;
+    background: rgb(255 255 255 / 0.04);
+    border-color: var(--rule);
+  }
+  .hud[data-form="compact"] .controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: calc(var(--u) * 2);
+  }
+  .hud[data-form="compact"] .group > .label {
+    flex: none;
+    width: calc(var(--u) * 14);
+  }
+  .hud[data-form="compact"] .seg {
+    flex: 1;
+  }
+  .hud[data-form="compact"] .group button {
+    flex: 1 1 0;
+    padding: calc(var(--u) * 3) var(--u);
+    border-color: var(--rule);
+  }
+  .hud[data-form="compact"] .sounds > .seg {
+    flex: 1.4;
+  }
+  .hud[data-form="compact"] .level {
+    flex: 1;
+    min-width: 0;
+  }
+  .hud[data-form="compact"] .volume {
+    height: calc(var(--u) * 11);
+  }
+  .hud[data-form="compact"] .level > output {
+    bottom: calc(50% + var(--knob) / 2 + var(--u) * 2);
+  }
+  .hud[data-form="compact"] .group button[aria-pressed="true"] {
+    border-color: var(--pick);
+  }
+  .hud[data-form="compact"] .base {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--u) * 2);
+  }
+  .hud[data-form="compact"] .fps-card {
+    column-gap: var(--gap);
+  }
+  .hud[data-form="compact"] .meters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(var(--u) * 4) calc(var(--between) * 2 + var(--line));
+  }
+  .hud[data-form="compact"] .tile:nth-child(odd)::before {
+    display: none;
+  }
+  .hud[data-form="compact"] .tile > :is(canvas, .void) {
+    flex: none;
+    height: calc(var(--u) * 9);
+  }
+  .hud[data-form="compact"] :is(.charts, .facts, .steps) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--u) * 2);
+  }
+  .hud[data-form="compact"] .metrics {
+    gap: calc(var(--u) * 2);
+  }
+  .hud[data-form="compact"] .compare {
+    gap: calc(var(--u) * 4);
+    padding: var(--gap);
+  }
+  .hud[data-form="compact"] .versus {
+    gap: calc(var(--u) * 2);
+    margin-bottom: calc(var(--u) * 3);
+  }
+  .hud[data-form="compact"] .versus > .side {
+    flex-direction: column;
+    gap: calc(var(--u) * 2);
+    padding: calc(var(--u) * 2);
+    text-align: center;
+  }
+  .hud[data-form="compact"] .versus .what {
+    width: 100%;
+    font-size: var(--t4);
+    line-height: var(--l4);
+  }
+  .hud[data-form="compact"] .table .head {
+    display: none;
+  }
+  .hud[data-form="compact"] .table .line {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0 calc(var(--u) * 2);
+    padding: var(--u) 0;
+  }
+  .hud[data-form="compact"] .line > :is(.who, .bar) {
+    grid-column: 1 / -1;
+  }
+  .hud[data-form="compact"] .line > .v {
+    font-size: var(--t1);
+    line-height: var(--l1);
+  }
+  .hud[data-form="compact"] .table .line > .v {
+    text-align: left;
+  }
+  .hud[data-form="compact"] .table .v::before {
+    content: attr(data-label);
+    display: block;
+    font-weight: 500;
+    color: var(--dim);
+  }
+  .hud[data-form="compact"] :is(.plain, .main) {
+    padding-block: calc(var(--u) * 3);
+  }
+  .hud[data-form="compact"] .running > .line {
+    flex-wrap: wrap;
+    gap: 0 var(--gap);
+  }
+  .hud[data-form="compact"] .running b {
+    flex: 1;
+  }
+  .hud[data-form="compact"] .running [data-t="doing"] {
+    order: 1;
+    flex: 1 0 100%;
+  }
+  /* A phone on its side: one row at the top, and the picture under it. */
+  .hud[data-form="compact"][data-sheet="side"] {
+    grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr) auto auto;
+  }
+  .hud[data-form="compact"][data-sheet="side"] .quick + .speaker {
+    grid-area: 1 / 3;
+  }
+  .hud[data-form="compact"][data-sheet="side"] .war {
+    grid-area: 1 / 2 / 2 / 3;
+    justify-self: center;
+    width: min(100%, calc(var(--u) * 150));
+    grid-template-columns: minmax(0, 1fr) calc(var(--u) * 30) minmax(0, 1fr);
+  }
+  .hud[data-form="compact"][data-sheet="side"] .menu {
+    grid-area: 1 / 4;
+  }
+  .hud[data-form="compact"][data-sheet="side"] :is(.running, .announce, .help) {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+  .hud[data-form="compact"][data-sheet="side"] .running {
+    justify-self: center;
+    width: min(100%, calc(var(--u) * 110));
+  }
+  @media (max-width: 340px) {
+    .hud[data-form="compact"] .group > .label {
+      width: calc(var(--u) * 13);
+    }
+    .hud[data-form="compact"] .seg button {
+      padding-inline: var(--line);
+    }
+  }
+  /* The smallest phones on their side: the colours say whose number it is, as the bars do. */
+  @media (max-width: 640px) {
+    .hud[data-form="compact"][data-sheet="side"] .army :is(.name, .lost) {
+      display: none;
+    }
+    .hud[data-form="compact"][data-sheet="side"] .army > :is(.who, .more) {
+      justify-content: center;
+    }
+  }
+  @media (max-width: 385px) {
+    .hud[data-form="compact"] .army b {
+      font-size: var(--t3);
+      line-height: var(--l4);
+    }
+    .hud[data-form="compact"][data-sheet="bottom"] .war {
+      gap: 0 calc(var(--u) * 2);
+      padding-inline: calc(var(--u) * 2);
+    }
+    .hud[data-form="compact"] .lost {
+      display: none;
+    }
+  }
+
+  /* ----------------------------------------------------------------------------------------------- nothing shown */
+
+  .back {
+    position: absolute;
+    right: max(var(--pad), var(--safe-r));
+    bottom: max(var(--pad), var(--safe-b));
+    padding: var(--m) calc(var(--u) * 2 + var(--h));
+    opacity: 0.75;
+    transition: opacity 0.15s;
+  }
+  .back:is(:hover, :focus-visible) {
+    opacity: 1;
+  }
+  /* Shown until something is pressed: any press will do, and this one says so. */
+  .listen {
+    justify-self: center;
+    align-self: end;
+    gap: calc(var(--u) * 2);
+    padding: calc(var(--u) * 2) calc(var(--u) * 3);
+    color: var(--ink);
+    animation: hud-rise 0.3s var(--ease);
+    transition:
+      border-color 0.15s,
+      opacity 0.2s,
+      translate 0.2s,
+      display 0.2s allow-discrete;
+  }
+  .listen > .i {
+    color: var(--pick);
+  }
+  .listen[hidden] {
+    opacity: 0;
+    translate: 0 calc(var(--u) * 2);
+    pointer-events: none;
+  }
+  .hud[data-form="wide"] .listen {
+    grid-area: 3 / 1 / 4 / -1;
+  }
+  .hud[data-form="compact"] .listen {
+    grid-area: 3 / 1 / 4 / -1;
+    padding-block: calc(var(--u) * 3);
+  }
+  .hud[data-form="compact"][data-sheet="side"] .listen {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+  .hud.bare > :not(.back, .screen, .running) {
+    display: none;
+  }
+
+  /* --------------------------------------------------------------------------------------------------- movement */
+
+  @keyframes hud-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes hud-rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes hud-grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes hud-pulse {
+    to {
+      opacity: 0.3;
+    }
+  }
+  @keyframes hud-sweep {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+}
+
+/* Outside the layer, so that it holds for every movement in it. */
+@media (prefers-reduced-motion: reduce) {
+  .hud *,
+  .hud *::before,
+  .hud *::after {
+    animation: none;
+    transition: none;
+  }
+}
