@@ -8,6 +8,7 @@ import { thisDevice } from "../device";
 import { turned } from "../flight";
 import type { Mesh, Vec3 } from "../kit/scene";
 import type { Entity } from "../kit/world";
+import { StepCost } from "./step-cost";
 import { complete, type View, type Wants } from "./view";
 
 const STONE: Mesh = {
@@ -22,9 +23,9 @@ const STONE: Mesh = {
 export async function dragonballz(host: HTMLElement, wants: Wants): Promise<View> {
   let began = 0;
   let since = 0;
-  /** Steps of the battle in this frame, and in a frame that has any: a slow one makes several. */
+  /** Steps of the battle in this frame: a slow one makes several, a quick one often none. */
   let steps = 0;
-  let usual = 1;
+  const step = new StepCost();
   let camera: Entity | null = null;
   const place = (dt: number) => {
     const eye = wants.eye(dt);
@@ -48,7 +49,7 @@ export async function dragonballz(host: HTMLElement, wants: Wants): Promise<View
         return passed;
       },
       end() {
-        if (steps) usual += (steps - usual) * 0.05;
+        step.frame(steps, backend.passes.army);
         steps = 0;
         wants.drawn(since, performance.now() - began, backend.gpuWork);
       },
@@ -191,7 +192,7 @@ export async function dragonballz(host: HTMLElement, wants: Wants): Promise<View
           card: backend.adapter || null,
           scale: picture.resolution,
           where: "graphics card",
-          battleMs: backend.passes.army === undefined ? null : backend.passes.army / usual,
+          battleMs: step.ms,
           renderer: {
             api: "WebGPU",
             shading: "Physically based",

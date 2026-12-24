@@ -14,7 +14,6 @@ import {
   vec4,
   vertexIndex,
   wgsl,
-  wgslFn,
 } from "three/tsl";
 import {
   BufferAttribute,
@@ -34,6 +33,7 @@ import { type Land, SURFACES } from "../../kit/terrain/land";
 import { LAND_STRIDE, SQUARE_INDICES, type Square, squareMesh, squaresFor } from "../../kit/terrain/nodes";
 import { CELLS } from "../../kit/terrain/size";
 import type { Lying } from "../../kit/webgpu/below";
+import { wgslFn } from "./buffers";
 import { type Args, columns, given, Store, VIEWS } from "./gpu";
 import { FieldMaterial, facing, type Surroundings } from "./material";
 import { fetched, single, stack } from "./pictures";
@@ -50,7 +50,7 @@ const SLOTS = 512;
 const BUDGET = 2.5;
 const FIRST = 1500;
 
-const point = wgslFn<Args>(/* wgsl */ `
+const point = wgslFn(/* wgsl */ `
 fn landPoint(
   at: vec3<f32>, corner: u32, slot: u32, eye: vec3<f32>, half: vec2<f32>,
   points: ptr<storage, array<u32>, read>, squares: ptr<storage, array<vec4<f32>>, read>
@@ -107,7 +107,7 @@ fn swelling(p: vec2f, many: i32, turn: vec2f) -> vec3f {
  * What the land is covered with at a place: its colour and how high it lies there, the way it faces, how rough it is, and
  * how much it gleams. `dx`, `dy`: how the place changes from pixel to pixel.
  */
-export const bare = wgslFn<Args>(
+export const bare = wgslFn(
   /* wgsl */ `
 fn bare(
   p: vec3<f32>, dx: vec3<f32>, dy: vec3<f32>, n: vec3<f32>, a: vec4<f32>, b: vec4<f32>, surfaces: ptr<storage, array<vec4<f32>>, read>,
@@ -216,7 +216,7 @@ fn bare(
 );
 
 /** What turns within a pixel gleams as widely as it turns (Tokuyoshi and Kaplanyan, 2019), and doesn't sparkle. */
-export const calmed = wgslFn<Args>(/* wgsl */ `
+export const calmed = wgslFn(/* wgsl */ `
 fn calmed(rough: f32, facing: vec3<f32>) -> f32 {
   let ddx = dpdx(facing);
   let ddy = dpdy(facing);

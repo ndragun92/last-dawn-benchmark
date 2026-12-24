@@ -14,7 +14,6 @@ import {
   varyingProperty,
   vec4,
   wgsl,
-  wgslFn,
 } from "three/tsl";
 import {
   Color,
@@ -28,8 +27,9 @@ import {
 } from "three/webgpu";
 import type { EntityDef } from "../../kit/scene";
 import { WATER, WAVES } from "../../kit/water";
+import { wgslFn } from "./buffers";
 import { cloudsWgsl } from "./clouds";
-import { type Args, Store } from "./gpu";
+import { Store } from "./gpu";
 import type { Surroundings } from "./material";
 import { depthWgsl, fogRange, fogWgsl, hazeAt, OVER, overlay, type Sight } from "./over";
 import type { Shadows } from "./shadows";
@@ -85,7 +85,7 @@ fn around(way: vec3f) -> vec2f {
 }
 `);
 
-const water = wgslFn<Args>(
+const water = wgslFn(
   /* wgsl */ `
 fn water(
   world: vec3<f32>, which: u32, near: f32, pixel: vec2<f32>, waters: ptr<storage, array<vec4<f32>>, read>,

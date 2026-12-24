@@ -28,7 +28,15 @@ median. The browser shows at most 144 frames a second.
 |  | three.js, battle on the card | 56 | 31.8 | 4.9 | 16.3 | full |
 |  | three.js, battle on the processor | 62 | 34.8 | 3.6 | 13.5 | 0.03 |
 
-Two rounds of each, in opposite orders; the numbers are the means of both, which were never more than 1 frame a second apart.
+Two rounds of each, in opposite orders; the numbers are the means of both, which were never more than 1 frame a second apart. They were
+measured on 23 December 2026. DragonBallZ Engine as it was a day later is as fast here: old and new in turn, two rounds each, gave 129.7 and 131.2
+frames a second with 200,000 soldiers, 94.1 and 94.9 with 500,000, and 60.6 and 61.2 with a million.
+The file in this repository has small repairs for Firefox on top.
+
+**In Safari, and in every browser on an iPhone or iPad, the two aren't quite even.** Those are all WebKit, which runs a program that draws once
+for each of a pixel's four samples, instead of once a pixel, from its first loop on. DragonBallZ Engine avoids that; the programs of three.js's side still have
+such loops, for example the land's (`src/views/three/land.ts`) and those of `ClusteredLighting`. What that is worth here hasn't been measured. Chrome
+and Edge on a computer don't do this, so there it makes no difference.
 
 - **DragonBallZ Engine draws 4 to 6% more frames with the same battle**, at every size, over the first 32 seconds. (The page's own comparison
   measures seconds 3.5 to 10 of another battle, and found about 20% with 500,000 soldiers.) Both need about the same of the card; ours needs less of
@@ -108,6 +116,15 @@ the counts of who still stands.
   (`countDraws` in `src/measure.ts`), and the triangles are read back from the card now and then.
 - A 32-bit float depth texture can only be compared with if the device has `float32-filterable`. Many phones don't, and get
   24-bit depths here.
+- `wgslFn` hands a function its storage buffers as pointers, and Firefox takes no program with such a function. The `wgslFn` in `buffers.ts`
+  writes the names that the buffers have in the program into the function instead, so nothing is handed on. In Chrome that is as fast: old and
+  new in turn, two rounds of 12 seconds each, gave 142.0 and 142.0 frames a second with 200,000 soldiers, and 108.1 and 109.2 with 500,000.
+- A device that is destroyed while its canvas still has a picture on the way leaves Firefox without another frame for the whole page. The
+  canvas has to let go first (`unconfigure`); three.js doesn't do that by itself.
+- Firefox 162 looks only ten times a second whether the card is done, unless something new is sent to it
+  ([bug 1870699](https://bugzilla.mozilla.org/show_bug.cgi?id=1870699)). three.js sends a frame in many parts and mostly escapes it, but not always: with
+  500,000 soldiers it drew about 57 frames a second, and 80 to 85 when the card's queue is sent nothing every few milliseconds until it is done. DragonBallZ Engine
+  sends a frame at once and was held at 20. Both do that now, in Firefox only (for three.js in `src/views/three/nudge.ts`).
 - Alpha to coverage writes the coverage into alpha. A constant blend factor for alpha gets around it.
 
 ## Where it isn't quite the same

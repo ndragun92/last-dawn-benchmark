@@ -1,11 +1,12 @@
 // The arrows. Each is told of once, when it flies off; where it is after that is a sum of the time, worked out on the
 // graphics card, which also leaves out all that nobody sees.
 
-import { Fn, instanceIndex, positionGeometry, uniform, vec3, wgsl, wgslFn } from "three/tsl";
+import { Fn, instanceIndex, positionGeometry, uniform, vec3, wgsl } from "three/tsl";
 import { BoxGeometry, Color, type ComputeNode, type Mesh, type Node, Vector2 } from "three/webgpu";
 import type { Vec3 } from "../../kit/scene";
+import { wgslFn } from "./buffers";
 import { Culled } from "./cull";
-import { type Args, columns, drawn, given, Store } from "./gpu";
+import { columns, drawn, given, Store } from "./gpu";
 import { ground } from "./ground";
 import { FieldMaterial, facing, finish, paint, type Surroundings } from "./material";
 
@@ -28,7 +29,7 @@ fn flight(start: vec2f, to: vec2f, since: f32, flies: f32, low: f32, high: f32) 
   return vec4u(bitcast<vec3u>(vec3f(at.x, y, at.y)), pack2x16snorm(select(fold, o.xz, o.y >= 0.0)));
 }
 `;
-const place = wgslFn<Args>(
+const place = wgslFn(
   /* wgsl */ `
 fn placeArrow(
   i: u32, now: f32, shots: ptr<storage, array<vec4<f32>>, read>, heights: ptr<storage, array<f32>, read>,
@@ -38,12 +39,12 @@ fn placeArrow(
   let b = shots[i * 2u + 1u];
   let since = now - b.x;
   if (b.y <= 0.0 || since < 0.0 || since > b.z) { arrows[i] = NOWHERE; return; }
-  arrows[i] = flight(a.xy, a.zw, since, b.y, ground(a.xy, heights), ground(a.zw, heights));
+  arrows[i] = flight(a.xy, a.zw, since, b.y, ground(a.xy), ground(a.zw));
 }
 `,
   [wgsl(FLIGHT), ground],
 );
-const standing = wgslFn<Args>(/* wgsl */ `
+const standing = wgslFn(/* wgsl */ `
 fn arrowAt(i: u32, p: vec3<f32>, n: vec3<f32>, arrows: ptr<storage, array<vec4<u32>>, read>) -> mat4x4<f32> {
   let a = arrows[i];
   let o = unpack2x16snorm(a.w);

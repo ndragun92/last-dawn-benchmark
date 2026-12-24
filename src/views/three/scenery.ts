@@ -14,7 +14,6 @@ import {
   varyingProperty,
   vec4,
   wgsl,
-  wgslFn,
 } from "three/tsl";
 import {
   BufferAttribute,
@@ -30,9 +29,10 @@ import type { LoadedModel } from "../../kit/model";
 import type { Quat } from "../../kit/pose";
 import { box3 } from "../../kit/webgpu/geometry";
 import type { KindShape } from "./bake";
+import { wgslFn } from "./buffers";
 import { Culled } from "./cull";
 import type { Feet } from "./feet";
-import { type Args, columns, drawn, given, LEVELS, Store, VIEWS } from "./gpu";
+import { columns, drawn, given, LEVELS, Store, VIEWS } from "./gpu";
 import { FieldMaterial, facing, finish, paint, type Surroundings } from "./material";
 import { OVER } from "./over";
 import { stack } from "./pictures";
@@ -77,7 +77,7 @@ const thing = /* wgsl */ `
   let kind = b.z;
 `;
 
-const standing = wgslFn<Args>(
+const standing = wgslFn(
   /* wgsl */ `
 fn standingAt(i: u32, p: vec3<f32>, n: vec3<f32>, things: ptr<storage, array<vec4<u32>>, read>) -> mat4x4<f32> {
   ${thing}
@@ -88,7 +88,7 @@ fn standingAt(i: u32, p: vec3<f32>, n: vec3<f32>, things: ptr<storage, array<vec
 );
 
 /** Its pictures at a place: its colour, the way it faces, how it glows, and how open, rough and metal it is. */
-export const clad = wgslFn<Args>(/* wgsl */ `
+export const clad = wgslFn(/* wgsl */ `
 fn clad(
   world: vec3<f32>, n: vec3<f32>, uv: vec2<f32>, layers: vec4<f32>, bases: texture_2d_array<f32>,
   bumps: texture_2d_array<f32>, glows: texture_2d_array<f32>, worn: texture_2d_array<f32>, pictures: sampler

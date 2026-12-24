@@ -15,7 +15,6 @@ import {
   varyingProperty,
   vec4,
   wgsl,
-  wgslFn,
 } from "three/tsl";
 import {
   BufferAttribute,
@@ -35,8 +34,9 @@ import {
 import { type Bag, GRAIN, LOOK_FLOATS } from "../../kit/particles";
 import { FLAME_COVER, flameShade, noisePicture, puffShade, TONGUE } from "../../kit/webgpu/particle-shaders";
 import type { World } from "../../kit/world";
+import { wgslFn } from "./buffers";
 import { cloudsWgsl } from "./clouds";
-import { type Args, columns, given, Store } from "./gpu";
+import { columns, given, Store } from "./gpu";
 import type { Surroundings } from "./material";
 import { depthWgsl, fogRange, fogWgsl, hazeAt, OVER, overlay, type Sight } from "./over";
 import type { Shadows } from "./shadows";
@@ -80,7 +80,7 @@ fn along(v: vec4f, k: f32) -> f32 {
 `);
 
 /** Where a corner of a grain is, its colour, how it looks, and where the grain is. */
-const corner = wgslFn<Args>(
+const corner = wgslFn(
   /* wgsl */ `
 fn grainAt(
   at: vec2<f32>, who: u32, grains: ptr<storage, array<vec4<f32>>, read>, looks: ptr<storage, array<vec4<f32>>, read>,
@@ -185,7 +185,7 @@ fn grainAt(
   [structs, cloudsWgsl],
 );
 
-const seen = wgslFn<Args>(
+const seen = wgslFn(
   /* wgsl */ `
 fn grainSeen(
   uv: vec2<f32>, paint: vec4<f32>, how: vec4<f32>, p: vec3<f32>, away: f32, pixel: vec2<f32>, noise: texture_2d<f32>,
@@ -229,7 +229,7 @@ fn grainSeen(
   [depthWgsl, fogWgsl, wgsl(puffShade), wgsl(flameShade)],
 );
 const also = ["grainSoft", "grainSide", "grainWay"].map((name) =>
-  wgslFn<Args>(`fn ${name}Of(after: f32) -> vec3<f32> { return ${name}; }`, [structs]),
+  wgslFn(`fn ${name}Of(after: f32) -> vec3<f32> { return ${name}; }`, [structs]),
 );
 
 /** Suns without shadows as one: half of what they give, and where they are together. */

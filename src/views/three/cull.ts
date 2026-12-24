@@ -2,10 +2,11 @@
 // shadows, drops what a view can't see, picks each part's level of detail and counts the draws up. The numbers of the
 // things a draw shows go into its own stretch of one list, so nothing has to be sorted or added up afterwards.
 
-import { instanceIndex, wgsl, wgslFn } from "three/tsl";
-import type { ComputeNode, Node } from "three/webgpu";
+import { instanceIndex, wgsl } from "three/tsl";
+import type { CodeNode, ComputeNode } from "three/webgpu";
 import type { KindShape } from "./bake";
-import { type Args, DRAW, Draws, LEVELS, Store, VIEWS } from "./gpu";
+import { wgslFn } from "./buffers";
+import { DRAW, Draws, LEVELS, Store, VIEWS } from "./gpu";
 
 export interface CulledKind extends KindShape {
   /** How many of them there can be. */
@@ -56,8 +57,8 @@ fn cull(
       let room = parts[p * 4u + 2u];
       // How far each level is from the finest; they only ever get farther, so those near enough are the first ones.
       let most = vec4f(more.y / (size * scale));
-      let near = select(vec4f(0.0), vec4f(1.0), bitcast<vec4f>(parts[p * 4u]) < most)
-        + select(vec4f(0.0), vec4f(1.0), bitcast<vec4f>(parts[p * 4u + 1u]) < most);
+      // Not with \`select\`: Firefox on Windows makes numbers of 64 bits of it, and then can't add them up.
+      let near = vec4f(bitcast<vec4f>(parts[p * 4u]) < most) + vec4f(bitcast<vec4f>(parts[p * 4u + 1u]) < most);
       let level = min(u32(max(dot(near, vec4f(1.0)), 1.0)) - 1u, parts[p * 4u + 3u].x - 1u);
       let start = select(room.x, room.y + (v - 1u) * room.w, v > 0u) + level * room.z;
       let draw = ((v * arrayLength(parts) / 4u + p) * ${LEVELS}u + level) * ${DRAW}u;
@@ -89,7 +90,7 @@ export class Culled {
     views: Store,
     thing: string,
     middle: string,
-    helpers: Node[] = [],
+    helpers: CodeNode[] = [],
   ) {
     const parts = kinds.flatMap((k) => k.parts.map((p) => ({ ...p, k })));
     this.partCount = parts.length;
@@ -137,7 +138,7 @@ export class Culled {
       p += k.parts.length;
     });
     this.clear();
-    const cull = wgslFn<Args>(culling(thing, middle), [wgsl("const NOBODY = 255u;"), ...helpers]);
+    const cull = wgslFn(culling(thing, middle), [wgsl("const NOBODY = 255u;"), ...helpers]);
     this.pass = cull({
       i: instanceIndex,
       things: things.read,

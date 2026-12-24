@@ -9,7 +9,7 @@ import { ATTACK, CLIPS, DIE, GONE, SHOOT, SINK, STUCK } from "../../kit/army/num
 import { type Arrows, FLIGHT } from "./arrows";
 import type { Baked } from "./bake";
 import { NOBODY, own } from "./crowd";
-import { type Store, swapped } from "./gpu";
+import type { Store } from "./gpu";
 import { GROUND } from "./ground";
 import type { Soldiers } from "./soldiers";
 
@@ -21,7 +21,7 @@ const f = (v: number) => (Number.isInteger(v) ? `${v}.0` : String(v));
 /** What it shares with DragonBallZ Engine's (its structs, steps and states) is taken from there. */
 const placing = /* wgsl */ `
 ${placeShader(false)}
-${swapped(GROUND, [[/\bfn ground\(/, "fn landAt("]])}
+${GROUND.replace("fn ground(", "fn landAt(")}
 ${FLIGHT}
 struct Where { first: u32, firstArrow: u32, kind: u32, pad: u32 };
 @group(1) @binding(0) var<uniform> part_: Where;
@@ -45,7 +45,7 @@ fn stand(@builtin(global_invocation_id) which: vec3u) {
   let pace = 0.85 + 0.3 * seed;
   let at = mix(a.at, b.at, frame.blend);
   let since = frame.now - life[id].since;
-  var y = landAt(at, &heights);
+  var y = landAt(at);
   if (doing == ${DIE}u) { y -= smoothstep(step.fallen - ${f(SINK)}, step.fallen, since) * 0.8; }
   var turn = b.yaw - a.yaw;
   turn -= round(turn / 6.283185307) * 6.283185307;
@@ -78,7 +78,7 @@ fn fly(@builtin(global_invocation_id) which: vec3u) {
   let flies = clamp(distance(one, other) / u.shotSpeed, 0.5, u.shotEvery * 0.75);
   let since = frame.now - life[id].shot;
   if (since < 0.0 || since > flies + ${f(STUCK)}) { shafts[to] = NOWHERE; return; }
-  shafts[to] = flight(one, other, since, flies, landAt(one, &heights), landAt(other, &heights));
+  shafts[to] = flight(one, other, since, flies, landAt(one), landAt(other));
 }
 `;
 

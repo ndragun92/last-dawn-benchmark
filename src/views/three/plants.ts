@@ -19,7 +19,6 @@ import {
   vec2,
   vec3,
   vec4,
-  wgslFn,
 } from "three/tsl";
 import {
   BufferAttribute,
@@ -47,9 +46,10 @@ import { GROWN, type Growing, type Land } from "../../kit/terrain/land";
 import { LEAF_SIZE, leafPicture, type PlantPart, plant } from "../../kit/terrain/plants";
 import { Ranges } from "../../kit/webgpu/pool";
 import { type Level, model } from "./bake";
+import { wgslFn } from "./buffers";
 import { Culled, type CulledKind } from "./cull";
 import type { Feet } from "./feet";
-import { type Args, columns, drawn, given, Store, VIEWS } from "./gpu";
+import { columns, drawn, given, Store, VIEWS } from "./gpu";
 import { FieldMaterial, facing, finish, paint, type Surroundings } from "./material";
 import { stack } from "./pictures";
 import { clad } from "./scenery";
@@ -69,7 +69,7 @@ const thing = /* wgsl */ `
   let kind = things[i * 2u + 1u].z & 255u;
 `;
 
-const standing = wgslFn<Args>(/* wgsl */ `
+const standing = wgslFn(/* wgsl */ `
 fn plantAt(
   i: u32, p: vec3<f32>, n: vec3<f32>, things: ptr<storage, array<vec4<u32>>, read>,
   eye: vec3<f32>, time: f32, sway: f32, reach: f32

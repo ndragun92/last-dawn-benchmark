@@ -19,7 +19,6 @@ import {
   varyingProperty,
   vec4,
   wgsl,
-  wgslFn,
 } from "three/tsl";
 import {
   BufferAttribute,
@@ -58,8 +57,9 @@ import { BANNERS } from "../../battlefield/banners";
 import { quatOf } from "../../kit/pose";
 import type { Cloth, EntityDef, Vec3 } from "../../kit/scene";
 import { WIND } from "../../kit/wind";
+import { wgslFn } from "./buffers";
 import { VIEW_FLOATS } from "./cull";
-import { type Args, columns, Draws, drawn, given, swapped, VIEWS } from "./gpu";
+import { columns, Draws, drawn, given, VIEWS, without } from "./gpu";
 import { FieldLight, FieldMaterial, facing, type Surroundings } from "./material";
 import { fetched, single } from "./pictures";
 import { CASCADES, casting, type Shadows } from "./shadows";
@@ -69,49 +69,44 @@ const KINDS = ["dawn", "ash"] as const;
 /** The camera's lists come last. */
 const SEEN = VIEWS - 1;
 
-/** The engine's own functions, with the buffers as arguments: three.js gives them names of its own. */
-const among = "points: ptr<storage, array<vec4<f32>>, read>, ";
-const shape = wgsl(
-  swapped(surface, [
-    [/\bfn pointOf\(/, `fn pointOf(${among}`],
-    [/\bfn surfaceAt\(/, `fn surfaceAt(${among}`],
-    [/= ?pointOf\(/, "= pointOf(points, "],
-    [/\bfn anchorOf\([^}]*\}/, ""],
-  ]),
-  [
-    wgsl(`${sheetStruct}
-fn sheetOf(all: ptr<storage, array<vec4<f32>>, read>, i: u32) -> Sheet {
+const sheet = wgsl(sheetStruct);
+/** The engine's own functions. They read `points`, as what calls them does (buffers.ts); where a sheet hangs is found here. */
+const shape = wgsl(without(surface, ["anchorOf"]), [
+  sheet,
+  wgsl(/* wgsl */ `
+fn sheetOf(i: u32) -> Sheet {
   let o = i * ${SHEET_BYTES / 16}u;
-  let n = bitcast<vec4u>(all[o]);
-  let m = bitcast<vec4u>(all[o + 4u]);
+  let n = bitcast<vec4u>(sheets[o]);
+  let m = bitcast<vec4u>(sheets[o + 4u]);
   var s: Sheet;
   s.place = n.x; s.first = n.y; s.columns = n.z; s.rows = n.w;
-  s.at = all[o + 2u].xyz;
+  s.at = sheets[o + 2u].xyz;
   s.tails = m.x; s.whole = m.y; s.flags = m.w;
   return s;
-}`) as never,
-  ],
-);
+}`),
+]);
+/** Those that read no buffer: a pixel's program has none. */
+const cuts = wgsl(without(surface, ["pointOf", "surfaceAt", "anchorOf"]), [sheet]);
 
-const hung = wgslFn<Args>(
+const hung = wgslFn(
   /* wgsl */ `
 fn cornerOf(
   corner: vec4<f32>, who: u32, sheets: ptr<storage, array<vec4<f32>>, read>,
   points: ptr<storage, array<vec4<f32>>, read>, placed: ptr<storage, array<vec4<f32>>, read>
 ) -> mat4x4<f32> {
-  let s = sheetOf(sheets, who);
+  let s = sheetOf(who);
   let g = onGrid(s, corner.xyz);
-  let spot = surfaceAt(points, s, g);
+  let spot = surfaceAt(s, g);
   let at = vec4f(s.at, 1.0);
   let o = s.place * 3u;
   let anchor = vec3f(dot(placed[o], at), dot(placed[o + 1u], at), dot(placed[o + 2u], at));
   return mat4x4f(vec4f(spot.p + anchor, spot.hollow), vec4f(spot.n, g.x), vec4f(spot.tangent, g.y), vec4f(0.0));
 }
 `,
-  [shape as never],
+  [shape],
 );
 
-const whole = wgslFn<Args>(
+const whole = wgslFn(
   /* wgsl */ `
 fn wholeAt(g: vec2<f32>, tails: u32, whole: u32, columns: u32) -> bool {
   var s: Sheet;
@@ -119,12 +114,12 @@ fn wholeAt(g: vec2<f32>, tails: u32, whole: u32, columns: u32) -> bool {
   return isWhole(s, g);
 }
 `,
-  [shape as never],
+  [cuts],
 );
 
 const light = wgsl(clothing);
 /** The way it faces with its bumps and threads, and how deep it is between those. */
-const woven = wgslFn<Args>(
+const woven = wgslFn(
   /* wgsl */ `
 fn wovenAt(n_: vec3<f32>, tangent: vec3<f32>, bumps_: vec3<f32>, metres: vec2<f32>, apart: f32, pixel: f32, side: f32) -> vec4<f32> {
   let n = normalize(n_);
@@ -134,15 +129,15 @@ fn wovenAt(n_: vec3<f32>, tangent: vec3<f32>, bumps_: vec3<f32>, metres: vec2<f3
   return vec4f(normalize(n + t * bumps.x + cross(n, t) * bumps.y) * side, threads_.z);
 }
 `,
-  [light as never],
+  [light],
 );
-const lit = wgslFn<Args>(
+const lit = wgslFn(
   /* wgsl */ `
 fn litBy(n: vec3<f32>, l: vec3<f32>, v: vec3<f32>, albedo: vec3<f32>, roughness: f32, metal: f32, through: f32) -> vec3<f32> {
   return clothed(n, l, v, albedo, roughness, metal, through);
 }
 `,
-  [light as never],
+  [light],
 );
 
 class ClothLight extends FieldLight {

@@ -13,7 +13,6 @@ import {
   varyingProperty,
   vec4,
   wgsl,
-  wgslFn,
 } from "three/tsl";
 import {
   BackSide,
@@ -37,7 +36,8 @@ import type { Boulder } from "../../battle/battle";
 import { rotate } from "../../kit/pose";
 import { laid, MARK_SIZE, MOST_MARKS, markPicture } from "../../kit/traces";
 import type { World } from "../../kit/world";
-import { type Args, Store } from "./gpu";
+import { wgslFn } from "./buffers";
+import { Store } from "./gpu";
 import type { Surroundings } from "./material";
 import { depthWgsl, fogRange, fogWgsl, OVER, overlay, type Sight } from "./over";
 
@@ -45,7 +45,7 @@ const NONE = 0xffffffff;
 /** Numbers of a mark: its axes, each as long as half of it, with its middle; its colour; four newer ones on it. */
 const MARK_FLOATS = 20;
 
-const stain = wgslFn<Args>(
+const stain = wgslFn(
   /* wgsl */ `
 fn stain(
   world: vec3<f32>, which: u32, marks: ptr<storage, array<vec4<f32>>, read>, pixel: vec2<f32>,
@@ -101,7 +101,7 @@ export class Marks {
     this.picture = picture;
     const world = varyingProperty("vec3", "markWorld");
     const which = varyingProperty("uint", "markWhich");
-    const box = wgslFn<Args>(/* wgsl */ `
+    const box = wgslFn(/* wgsl */ `
 fn markCorner(p: vec3<f32>, which: u32, marks: ptr<storage, array<vec4<f32>>, read>) -> vec3<f32> {
   let x = marks[which * 5u];
   let y = marks[which * 5u + 1u];
@@ -196,7 +196,7 @@ fn boulderAt(a: vec4f, b: vec4f, time: f32) -> vec3f {
   return mix(a.xyz, b.xyz, t) + vec3f(0.0, 9.81 * b.w * b.w * 0.5 * t * (1.0 - t), 0.0);
 }
 `);
-const strip = wgslFn<Args>(
+const strip = wgslFn(
   /* wgsl */ `
 fn trailAt(at: vec2<f32>, which: u32, ways: ptr<storage, array<vec4<f32>>, read>, time: f32, eye: vec3<f32>) -> vec4<f32> {
   let a = ways[which * 2u];
@@ -214,7 +214,7 @@ fn trailAt(at: vec2<f32>, which: u32, ways: ptr<storage, array<vec4<f32>>, read>
 `,
   [streak],
 );
-const shining = wgslFn<Args>(
+const shining = wgslFn(
   /* wgsl */ `
 fn shining(
   color: vec3<f32>, across: f32, much: f32, world: vec3<f32>, away: f32, pixel: vec2<f32>,

@@ -1,24 +1,13 @@
 // What stands on the land takes the ground's look over its lowest metres, so no line shows where one ends and the other
 // begins. The land that is drawn is drawn once more from straight above into a picture around the camera, three times,
 // each coarser and wider than the one before: how high it is and how much of each surface lies there. A point of what
-// stands on it looks that up and mixes in what the land's own program makes of it (land.ts). DragonBallZ Engine does the same
-//, and which of the three is drawn again when is its own code.
+// stands on it looks that up and mixes in what the land's own program makes of it (land.ts). DragonBallZ Engine does
+// the same, and which of the three is drawn again when is its own code.
 //
 // WebGPU lets a program read sixteen pictures. The land's are three stacks however many surfaces it has, so with this one,
 // the thing's own, the sky, the clouds and the shadows none reads more than thirteen: nothing has to be left out here.
 
-import {
-  Fn,
-  mix,
-  positionWorld,
-  property,
-  textureLoad,
-  uniform,
-  vec2,
-  vec4,
-  type wgsl,
-  wgslFn,
-} from "three/tsl";
+import { Fn, mix, positionWorld, property, textureLoad, uniform, vec2, vec4 } from "three/tsl";
 import {
   FloatType,
   Mesh,
@@ -34,13 +23,12 @@ import {
   type WebGPURenderer,
 } from "three/webgpu";
 import { LEVELS, Turns, WIDE, within } from "../../kit/webgpu/below";
-import { type Args, columns } from "./gpu";
+import { wgslFn } from "./buffers";
+import { columns } from "./gpu";
 import { bare, calmed, type LandView, swelling } from "./land";
 import type { FieldMaterial } from "./material";
 
-type Code = ReturnType<typeof wgsl>;
-
-const packed = wgslFn<Args>(/* wgsl */ `
+const packed = wgslFn(/* wgsl */ `
 fn packed(high: f32, a: vec4<f32>, b: vec4<f32>) -> vec4<f32> {
   // Four parts of six bits each are whole in one number.
   let by = vec4f(1.0, 64.0, 4096.0, 262144.0);
@@ -49,7 +37,7 @@ fn packed(high: f32, a: vec4<f32>, b: vec4<f32>) -> vec4<f32> {
 `);
 
 /** The ground's look at a point of what stands on it, and how much of the point is ground. */
-const footed = wgslFn<Args>(
+const footed = wgslFn(
   /* wgsl */ `
 fn footed(
   p: vec3<f32>, dx: vec3<f32>, dy: vec3<f32>, own: vec3<f32>, n: vec3<f32>, climb: f32, eye: vec4<f32>,
@@ -87,7 +75,7 @@ fn footed(
     // From which side it is seen goes by the triangle as well: a corner that is lit as round may still be a wall.
     let face = cross(dx, dy);
     let side = normalize(own + face * (sign(dot(face, own)) / max(length(face), 1e-12)));
-    let soil = bare(p, dx, dy, side, worn[0], worn[1], surfaces, bases, bumps, above, pictures);
+    let soil = bare(p, dx, dy, side, worn[0], worn[1], bases, bumps, above, pictures);
     // Its edge goes up and down in bays as wide as it is high, in smaller ones in those, and in single tufts and
     // stones: where the ground itself lies high. On what faces up it lies further than on a wall.
     let many = i32(exp2(clamp(round(log2(700.0 / climb)), 1.0, 11.0)));
@@ -111,8 +99,7 @@ fn footed(
   return out;
 }
 `,
-  // A function with others in it is one of them: only its type says it is not.
-  [bare as unknown as Code, swelling],
+  [bare.node, swelling],
 );
 
 export class Feet {

@@ -11,7 +11,6 @@ import {
   vec3,
   vec4,
   vertexIndex,
-  wgslFn,
 } from "three/tsl";
 import {
   BufferAttribute,
@@ -23,8 +22,9 @@ import {
   type TextureNode,
 } from "three/webgpu";
 import type { Baked } from "./bake";
+import { wgslFn } from "./buffers";
 import { Culled } from "./cull";
-import { type Args, columns, drawn, given, Store, seedOf, VIEWS } from "./gpu";
+import { columns, drawn, given, Store, seedOf, VIEWS } from "./gpu";
 import { ground } from "./ground";
 import { FieldMaterial, facing, finish, paint, type Surroundings } from "./material";
 import { casting, type Shadows } from "./shadows";
@@ -48,7 +48,7 @@ const middle =
   "vec3f(cos(yaw) * shape.x + sin(yaw) * shape.z, shape.y, cos(yaw) * shape.z - sin(yaw) * shape.x) * size";
 
 /** Where a corner of a soldier is, the way it faces, the colour it is made in, and how rough and metal it is. */
-const figure = wgslFn<Args>(/* wgsl */ `
+const figure = wgslFn(/* wgsl */ `
 fn figureAt(
   corner: u32,
   who: u32,
@@ -87,7 +87,7 @@ fn figureAt(
 `);
 
 /** His pictures at a place: their colour, the way he faces there, how rough and metal that is, and what glows by itself. `skin`: from 1. */
-const worn = wgslFn<Args>(/* wgsl */ `
+const worn = wgslFn(/* wgsl */ `
 fn worn(
   world: vec3<f32>, n: vec3<f32>, at: vec3<f32>, bases: texture_2d_array<f32>, mades: texture_2d_array<f32>,
   bumps: texture_2d_array<f32>, pictures: sampler
@@ -239,7 +239,7 @@ export class Crowd {
 }
 
 /** Where a soldier is drawn, between the last two steps, on the ground. The records of its army begin at `first`. */
-export const standing = wgslFn<Args>(
+export const standing = wgslFn(
   /* wgsl */ `
 fn stand(
   id: u32,
@@ -260,7 +260,7 @@ fn stand(
   // One who has just come wasn't on his way here.
   if (((a.z >> 20u) & 15u) == ${NOBODY}u || distance(from_, to) > 4.0) { from_ = to; turn = yaw; }
   let p = mix(from_, to, blend);
-  let y = ground(p, heights) - f32(b.z >> 24u) * (0.8 / 255.0);
+  let y = ground(p) - f32(b.z >> 24u) * (0.8 / 255.0);
   var by = yaw - turn;
   by -= round(by / 4096.0) * 4096.0;
   ${own}

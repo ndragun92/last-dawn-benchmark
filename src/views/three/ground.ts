@@ -9,9 +9,12 @@ const ACROSS = 1025;
 const STEP = 2;
 const HALF = ((ACROSS - 1) * STEP) / 2;
 
-/** The heights are those that are drawn: two triangles a cell, parted from one corner to the other. */
+/**
+ * The heights are those that are drawn: two triangles a cell, parted from one corner to the other. The program that has
+ * this calls their buffer `heights`.
+ */
 export const GROUND = /* wgsl */ `
-fn ground(p: vec2<f32>, heights: ptr<storage, array<f32>, read>) -> f32 {
+fn ground(p: vec2f) -> f32 {
   let g = clamp((p + ${HALF}.0) / ${STEP}.0, vec2f(0.0), vec2f(${ACROSS - 1}.0 - 0.001));
   let c = vec2u(g);
   let f = g - vec2f(c);

@@ -107,10 +107,13 @@ export const columns = (m: unknown): { element(k: number): Node<"vec4"> } =>
 /** A buffer attribute of a type that TSL's own types don't know. */
 export const given = (name: string, type: string) => attribute(name, type as "float") as unknown as Node;
 
-/** The text of a shader with some of it changed. The build takes out spaces, so nothing may count on them; what isn't there is an error. */
-export function swapped(text: string, changes: readonly (readonly [RegExp, string])[]): string {
-  return changes.reduce((all, [from, to]) => {
-    if (!from.test(all)) throw new Error(`The shader has no ${from.source}`);
-    return all.replace(from, to);
+/** The text of a shader without some of its functions. */
+export function without(text: string, functions: readonly string[]): string {
+  return functions.reduce((all, name) => {
+    const from = all.search(new RegExp(`\\bfn ${name}\\(`));
+    if (from < 0) throw new Error(`The shader has no ${name}`);
+    let to = all.indexOf("{", from) + 1;
+    for (let open = 1; open && to < all.length; to++) open += all[to] === "{" ? 1 : all[to] === "}" ? -1 : 0;
+    return all.slice(0, from) + all.slice(to);
   }, text);
 }

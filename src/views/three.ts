@@ -34,6 +34,7 @@ import { Feet } from "./three/feet";
 import { Grains, together } from "./three/grains";
 import { heights } from "./three/ground";
 import { LandView } from "./three/land";
+import { nudged } from "./three/nudge";
 import { OVER, Over, Sight, veil } from "./three/over";
 import { Plants } from "./three/plants";
 import { Post } from "./three/post";
@@ -86,6 +87,8 @@ export async function three(host: HTMLElement, wants: Wants, where: "processor" 
     // three.js complains when the device goes while it waits for the times of the last frame.
     void (clock?.asked ?? Promise.resolve()).then(() => {
       if (begun) renderer.dispose();
+      // The canvas lets go of the device first, or Firefox gives the page no more frames.
+      (renderer.domElement.getContext("webgpu") as GPUCanvasContext | null)?.unconfigure();
       device.destroy();
     });
   };
@@ -362,7 +365,7 @@ export async function three(host: HTMLElement, wants: Wants, where: "processor" 
     crowd.lent();
     baked.poses = new Uint32Array(0);
     last = performance.now();
-    renderer.setAnimationLoop(frame);
+    renderer.setAnimationLoop(nudged(device, frame));
     return {
       id: "three",
       battle,

@@ -89,6 +89,10 @@ page's full size, and take the camera from `wants.eye()` in every frame. It may 
 - "Draw calls" are counted where the browser takes them, in the same way for all engines, shadows and effects included.
 - "CPU" is the page's own thread. The two threads that work out three.js's battle aren't in it.
 - Only measured on Windows with Chrome, on an RTX 3080 and an Intel UHD 770. Results from other devices are welcome.
+- Firefox 162 looks only ten times a second whether the graphics card is done, which can hold an engine at 20 frames a second. Both sides get the
+  same help against it (see [docs/three.md](docs/three.md)). We tried it on Windows, in a Firefox without a window, so quote no speeds from there before you have run it in one with a window.
+  After a sudden jump of the camera the far trees take up to three seconds to stand there, with both engines; in Chrome less than one.
+- In Safari, and on an iPhone or iPad, DragonBallZ Engine avoids something that is slow there and our three.js version doesn't yet, so a comparison may favour us.
 
 ## Where things are
 

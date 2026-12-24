@@ -224,18 +224,26 @@ export function createHud(root: HTMLElement, choices: Choices, actions: Actions)
     if (last) draw(last);
   }
 
-  /** A screen over everything, or none. Nothing under it can be reached with the Tab key. */
+  /** The announcement goes. */
+  function silence() {
+    clearTimeout(announced);
+    announced = 0;
+    announcer.classList.remove("on");
+  }
+
   // The browser makes a program for each kind of thing it draws when it first draws one, and the battle's frames wait
   // for that: a bar that isn't quite full, an announcement. So each is drawn once behind the loading screen.
   function warm(on: boolean) {
     if (hud.classList.contains("warming") === on) return;
     hud.classList.toggle("warming", on);
-    one(".announce p").textContent = on ? "The armies advance" : "";
+    // Not what the battle has announced already: one that is under way when it begins does so behind the loading screen.
+    if (!announced) one(".announce p").textContent = on ? "The armies advance" : "";
     for (const [name, all] of bars)
       if (name !== "loading" && name !== "progress")
         for (const b of all) b.style.transform = `scaleX(${on ? 0.437 : (barAt.get(name) ?? 0)})`;
   }
 
+  /** A screen over everything, or none. Nothing under it can be reached with the Tab key. */
   function cover() {
     const on = !loadingScreen.hidden && !loadingScreen.classList.contains("gone");
     const any = on || !failedScreen.hidden;
@@ -674,13 +682,17 @@ export function createHud(root: HTMLElement, choices: Choices, actions: Actions)
       p.getAnimations().forEach((a) => {
         a.cancel();
       });
-      requestAnimationFrame(() => announcer.classList.add("on"));
+      requestAnimationFrame(() => {
+        if (announced) announcer.classList.add("on");
+      });
       clearTimeout(announced);
-      announced = window.setTimeout(() => announcer.classList.remove("on"), 4200);
+      announced = window.setTimeout(silence, 4200);
     },
 
     loading(share, doingNow) {
       ready();
+      // Another battle begins: what the last one announced goes with it.
+      if (share === 0) silence();
       warm(share !== null && share > 0.9);
       if (share === null) {
         if (loadingScreen.hidden || loadingScreen.classList.contains("gone")) return;
