@@ -64,6 +64,7 @@ What you can build on. None of it needs three.js, but for the copy of meshoptimi
 | The battle's plan: who fights, when the horns sound, what the catapults throw | `src/battle/battle.ts` |
 | Every soldier's steps on the processor | `stepArmies` in `src/kit/army/army.ts` moves on all armies of a `World` (`src/kit/world.ts`), the shortest way to a battle that runs. `src/battle/fight.ts` does it with one worker for each army; `src/views/three/processor.ts` shows how |
 | The land's heights, its plants, and a reader for the packed models | `src/kit` |
+| Generic Rust / WASM WebGPU adapter (`wasmWebGpuView`, zero-copy GPU battle & cloth buffers, flat TypedArray asset packing) | `src/views/wasm/` ([docs/wasm-adapter.md](docs/wasm-adapter.md)) |
 
 To be on even ground, an engine should draw the same models with the same levels of detail, the same shadows and lights, at the
 page's full size, and take the camera from `wants.eye()` in every frame. It may work the battle out wherever it is fastest.
